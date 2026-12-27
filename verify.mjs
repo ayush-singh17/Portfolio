@@ -61,10 +61,11 @@ async function validate() {
     if (p.visibility === 'private') assert.equal(p.repoUrl, null)
     else {
       assert.match(p.repoUrl, /^https:\/\/github\.com\/ayush-singh17\/[\w.-]+(\/blob\/main\/[\w./-]+)?$/)
-      if (p.slug === 'codex') assert.deepEqual([p.firstCommit, p.lastCommit], [null, null])
-      else assert(Date.parse(p.firstCommit) <= Date.parse(p.lastCommit))
+      assert(Date.parse(p.firstCommit) <= Date.parse(p.lastCommit))
     }
   }
+  assert.equal(data.length, 23)
+  assert(!JSON.stringify(data).toLowerCase().includes('codex'))
   assert(!JSON.stringify(data).includes('TODO'))
   pass('F12', 'data', 'required fields, dates, project inventory, unique slugs and private URLs')
 }
@@ -116,6 +117,91 @@ async function checkTheme(page, theme) {
   )
 }
 
+async function reference(context) {
+  const ref = await context.newPage()
+  const fonts = await Promise.all(
+    ['Bricolage Grotesque', 'Source Serif 4', 'IBM Plex Mono'].map(async (family, i) => {
+      const slug = family.toLowerCase().replaceAll(' ', '-')
+      const dir = i === 2 ? '@fontsource' : '@fontsource-variable'
+      const font = await readFile(
+        'node_modules/' +
+          dir +
+          '/' +
+          slug +
+          '/files/' +
+          slug +
+          '-latin-' +
+          (i === 2 ? '400' : 'wght') +
+          '-normal.woff2',
+      )
+      return (
+        '@font-face{font-family:"' +
+        family +
+        '";font-weight:' +
+        (i === 0 ? 700 : 400) +
+        ';src:url(data:font/woff2;base64,' +
+        font.toString('base64') +
+        ')}'
+      )
+    }),
+  )
+  await ref.route('https://fonts.googleapis.com/**', (r) =>
+    r.fulfill({ contentType: 'text/css', body: fonts.join('') }),
+  )
+  await ref.setContent(await readFile('prototype/journalfinder-room.html', 'utf8'))
+  await ref.evaluate(() => document.fonts.ready)
+  return ref
+}
+
+async function stacked(page) {
+  await layout(page)
+  const stops = await page.locator('.stop').evaluateAll((rows) =>
+    rows.map((el) => {
+      const image = el.querySelector('img').getBoundingClientRect()
+      const note = el.querySelector('.note').getBoundingClientRect()
+      return [
+        image.top,
+        image.bottom,
+        note.top,
+        note.bottom,
+        getComputedStyle(el).opacity,
+        getComputedStyle(el.querySelector('figure')).transform,
+      ]
+    }),
+  )
+  assert.equal(stops.length, 4)
+  for (const [i, [top, bottom, note, end, opacity, transform]] of stops.entries()) {
+    assert(top >= (stops[i - 1]?.[3] ?? -Infinity) && bottom > top && note >= bottom && end > note)
+    assert.deepEqual([opacity, transform], ['1', 'none'])
+  }
+  assert.equal(await page.locator('.bar').isVisible(), false)
+  assert.notEqual(await page.locator('.stage').evaluate((el) => getComputedStyle(el).position), 'sticky')
+}
+
+async function sampleFrame(page, ratio) {
+  return page.evaluate(async (fraction) => {
+    const track = document.querySelector('#track,.track')
+    const stage = track.firstElementChild
+    const distance = track.offsetHeight - innerHeight
+    scrollTo(0, scrollY + track.getBoundingClientRect().top + distance * fraction)
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    const rect = (el) => {
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return [x, y, width, height]
+    }
+    const stops = [...track.querySelectorAll('.stop')]
+    return [
+      ...stops.map((el) => Number(getComputedStyle(el).opacity)),
+      track.querySelector('.bar').getBoundingClientRect().width / innerWidth,
+      distance,
+      ...rect(stage),
+      ...stops.flatMap((el) =>
+        ['figure', 'img', '.note', 'h3', 'p'].flatMap((s) => rect(el.querySelector(s))),
+      ),
+    ]
+  }, ratio)
+}
+
 async function test(browser, baseURL, mobile, theme) {
   const label = (mobile ? 'mobile' : 'desktop') + '-' + theme
   const options = {
@@ -164,31 +250,6 @@ async function test(browser, baseURL, mobile, theme) {
   try {
     await check('F1', 'system default and pre-paint theme', async () => {
       await page.addInitScript(() => {
-        window.reveals = new Set()
-        new MutationObserver((records) => {
-          for (const { target } of records) {
-            if (target.nodeType !== 1) continue
-            if (
-              target.matches('.command code') &&
-              target.textContent.length > 0 &&
-              target.textContent.length < 17 &&
-              document.querySelector('.chapter-index li:last-child')?.style.opacity === '0'
-            )
-              window.typed = true
-            if (
-              target.matches('.project-shot,.reading') &&
-              target.style.opacity &&
-              Number(target.style.opacity) < 1 &&
-              target.style.transform.includes('translate')
-            )
-              window.reveals.add(target.className)
-          }
-        }).observe(document, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['style'],
-        })
         requestAnimationFrame(() => {
           window.paintTheme = document.documentElement.dataset.theme
         })
@@ -198,48 +259,6 @@ async function test(browser, baseURL, mobile, theme) {
       await page.waitForFunction(() => window.paintTheme)
       assert.equal(await page.evaluate(() => window.paintTheme), theme)
     })
-    await check(
-      'F4',
-      'Home terminal types, skips by pointer and Escape, and ends once per session',
-      async () => {
-        const command = page.locator('.command code')
-        const ready = async () => {
-          await skip.waitFor({ state: 'hidden', timeout: 3950 })
-          assert.equal(await command.textContent(), 'git log --oneline')
-          assert(
-            await page
-              .locator('.chapter-index li')
-              .evaluateAll(
-                (rows) => rows.length === 4 && rows.every((el) => getComputedStyle(el).opacity === '1'),
-              ),
-          )
-        }
-        await skip.waitFor()
-        await use(skip)
-        await ready()
-        await page.reload()
-        await page.locator('html.lenis').waitFor()
-        await ready()
-        for (const mode of ['escape', 'play']) {
-          await page.evaluate(() => sessionStorage.removeItem('home-intro'))
-          await go('/')
-          await skip.waitFor()
-          if (mode === 'escape') await press('Escape')
-          else await page.waitForFunction(() => window.typed)
-          await ready()
-        }
-        await page.evaluate(() => sessionStorage.removeItem('home-intro'))
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        await go('/')
-        await ready()
-        assert.equal(await page.locator('html.lenis').count(), 0)
-        assert.equal(await page.evaluate(() => sessionStorage.getItem('home-intro')), null)
-        await page.emulateMedia({ reducedMotion: 'no-preference' })
-        await skip.waitFor()
-        await press('Escape')
-        await ready()
-      },
-    )
     await check('F4', 'opening stays visible, skip by pointer and once per visit', async () => {
       await go('/work/')
       await skip.waitFor()
@@ -289,60 +308,40 @@ async function test(browser, baseURL, mobile, theme) {
       await checkTheme(blocked, opposite)
       await blocked.close()
     })
-    await check('F3', 'static opening and chapter links without JavaScript', async () => {
+    await check('F3', 'four linked rooms and a readable static gallery without scripts', async () => {
       const nojs = await browser.newPage({ ...options, javaScriptEnabled: false })
       await nojs.goto('/')
-      assert.match(await nojs.locator('h1').innerText(), /Ayush Singh/)
-      assert(await nojs.locator('.opening p').isVisible())
-      assert.equal(await nojs.locator('.timeline [data-project]').count(), data.length)
+      assert.equal(await nojs.locator('h1').innerText(), 'Ayush Singh')
+      assert.equal(await nojs.locator('.room [data-project]').count(), data.length)
       assert.deepEqual(
-        await hrefs(nojs.locator('.chapter-index a')),
+        await hrefs(nojs.locator('.gallery-index a')),
         [1, 2, 3, 4].map((i) => '#chapter-' + i),
       )
+      await stacked(nojs)
       await nojs.close()
     })
-    await check('F2', 'compact journal opening, corner theme switch and footer navigation', async () => {
+    await check('F2', 'fixed corner control, compact index, keyboard order and footer', async () => {
       await go('/')
       await layout(page)
-      const opening = page.locator('.opening')
-      assert.equal(await opening.locator('h1').innerText(), 'Ayush Singh')
-      assert.equal(await opening.locator('p').count(), 1)
-      assert.match(await opening.locator('p').innerText(), /^[^.!?]+[.!?]$/)
-      assert.deepEqual(await opening.evaluate((el) => [...el.children].map((n) => n.tagName)), [
-        'H1',
-        'P',
-        'NAV',
-      ])
+      assert.equal(await page.locator('.gallery-index h1').innerText(), 'Ayush Singh')
+      assert.match(await page.locator('.gallery-index p').innerText(), /^[^.!?]+[.!?]$/)
       assert.equal(
         await page
           .locator(
-            'header, .menu, .mark, .hero, .drawing, .primary, .opening svg, .opening button:not(.command button), main img:not(.project-shot img), main canvas, main picture, main svg:not(.lucide)',
+            '.gallery-index img,.gallery-index figure,.gallery-index button,.carousel,.hero,.mark,.terminal,.timeline,.case-text,.project-shot,.drawing,[aria-roledescription=carousel],[class*=isometric],canvas,main svg:not(.lucide)',
           )
           .count(),
         0,
       )
-      assert.doesNotMatch(await page.locator('body').innerText(), /see the work|^AS$/im)
-      const title = await opening.locator('h1').boundingBox()
+      assert.doesNotMatch(
+        await page.locator('main').innerText(),
+        /see the work|selected work|^AS$|^codex$|1\s*\/\s*5\b/im,
+      )
+      assert.equal(await toggle.innerText(), 'Light / dark')
+      assert.equal(await toggle.evaluate((el) => getComputedStyle(el).position), 'fixed')
       const corner = await toggle.boundingBox()
-      const wrap = await page.locator('main').boundingBox()
-      assert(title.height < (mobile ? 58 : 105))
-      assert(title.y < 70 && corner.y <= 64 && corner.x + corner.width >= wrap.x + wrap.width - 10)
-      assert((await opening.boundingBox()).height < (mobile ? 475 : 525))
-      assert((await page.locator('.chapter-heading').first().boundingBox()).y < (mobile ? 650 : 700))
-      assert.equal(await opening.locator('.chapter-index li').count(), 4)
-      const typeScale = await page.evaluate(() =>
-        ['.opening h1', '.chapter h2', '.entry h3', '.entry p', '.rail'].map((selector) =>
-          parseFloat(getComputedStyle(document.querySelector(selector)).fontSize),
-        ),
-      )
-      assert.deepEqual(typeScale, mobile ? [52, 32, 26, 17, 13] : [96, 52, 36, 19, 13])
-      const indexRows = await page
-        .locator('.chapter-index a')
-        .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))
-      assert(
-        indexRows.every((h) => h >= 44 && h <= 48),
-        'four compact index lines',
-      )
+      assert.equal(corner.y, 16)
+      assert.equal(corner.x + corner.width, page.viewportSize().width - 16)
       assert.deepEqual(await hrefs(page.locator('footer nav a')), routes.slice(0, 4))
       assert.deepEqual(await hrefs(page.locator('footer div a')), contact)
       await press('Tab')
@@ -351,7 +350,7 @@ async function test(browser, baseURL, mobile, theme) {
       await press('Tab')
       assert(await active(toggle))
       await press('Tab')
-      assert(await active(page.locator('.chapter-index a').first()))
+      assert(await active(page.locator('.gallery-index a').first()))
       await press('Enter')
       await page.waitForURL(baseURL + '/#chapter-1')
     })
@@ -377,316 +376,150 @@ async function test(browser, baseURL, mobile, theme) {
       await press('Enter')
       await page.waitForURL(baseURL + '/work/')
     })
-    await check('F3', 'four index links scroll to the corresponding inline chapters', async () => {
-      await go('/')
-      const names = [
-        'First interfaces and prompts',
-        'Backends that have to hold up',
-        'AI products',
-        'Under the hood',
-      ]
-      assert.deepEqual(await page.locator('.chapter-index .index-title').allTextContents(), names)
-      assert.deepEqual(await page.locator('.chapter h2').allTextContents(), names)
-      for (let i = 1; i <= 4; i++) {
-        await use(page.locator('.chapter-index a').nth(i - 1))
-        await page.waitForURL(baseURL + '/#chapter-' + i)
-        const box = await page.locator('#chapter-' + i).boundingBox()
-        assert(Math.abs(box.y) <= 20)
-      }
-    })
-    await check(
-      'F5',
-      'local, wide project captures with source links and original dimensions',
-      async () => {
-        await go('/')
-        const captures = data.filter((p) => p.screenshots.length)
-        assert.deepEqual([...new Set(captures.map((p) => p.chapter))], [1, 2, 3, 4])
-        assert.equal(await page.locator('main img').count(), captures.flatMap((p) => p.screenshots).length)
-        for (const p of captures) {
-          const row = page.locator('.entry').filter({ has: page.locator('#open-' + p.slug) })
-          for (const shot of p.screenshots) {
-            assert(shot.source.startsWith(p.repoUrl + '/tree/'))
-            assert.match(shot.source, /\/tree\/[a-f0-9]{40}$/)
-            assert.match(shot.src, /^\/shots\/[a-z-]+\.(jpg|png)$/)
-            const image = row.locator('img[src="' + shot.src + '"]')
-            const caption = image.locator('..').locator('figcaption')
-            assert.equal(await caption.locator('a').getAttribute('href'), shot.source)
-            assert((await caption.innerText()).includes(shot.caption))
-            assert(shot.alt.length > 30 && (await image.getAttribute('alt')) === shot.alt)
-            assert.deepEqual(
-              await image.evaluate(async (el) => {
-                await el.decode()
-                return [
-                  el.naturalWidth,
-                  el.naturalHeight,
-                  Number(el.getAttribute('width')),
-                  Number(el.getAttribute('height')),
-                ]
-              }),
-              [shot.width, shot.height, shot.width, shot.height],
-            )
-            const box = await image.boundingBox()
-            assert(
-              box.width >= (mobile ? 288 : 920) &&
-                Math.abs(box.height - (box.width * shot.height) / shot.width) < 1,
-            )
-          }
-        }
-      },
-    )
-    await check('F5', 'no carousel, hero, illustration or project pager', async () => {
-      await go('/')
-      assert.equal(
-        await page
-          .locator(
-            '.carousel,.card,[aria-roledescription=carousel],[aria-label="Previous project"],[aria-label="Next project"],[class*=isometric],.opening img,.opening figure, .opening [role=img]',
-          )
-          .count(),
-        0,
-      )
-      assert.doesNotMatch(await page.locator('main').innerText(), /selected work|1\s*\/\s*5\b/i)
-      assert.equal(
-        await page
-          .locator('main svg')
-          .evaluateAll(
-            (icons) =>
-              icons.filter(
-                (icon) =>
-                  icon.getBoundingClientRect().width > 32 || icon.getBoundingClientRect().height > 32,
-              ).length,
-          ),
-        0,
-      )
-      assert(
-        await page
-          .locator('.opening')
-          .evaluate((el) =>
-            [el, ...el.querySelectorAll('*')].every((n) => getComputedStyle(n).backgroundImage === 'none'),
-          ),
-      )
-    })
     await check(
       'F6',
-      'full journal inventory, chronological flow, grouped milestones and column geometry',
+      'four ordered rooms with compact studies, one approved exhibit and 23 projects',
       async () => {
-        assert.equal(await page.locator('.timeline > .chapter').count(), 4)
-        assert.equal(await page.locator('.case-text').count(), 5)
-        assert.equal(await page.locator('.entry.milestone').count(), details.length - 2)
-        assert.equal(await page.locator('.group-links').count(), 1)
-        assert.deepEqual(await page.locator('.group-links a').allTextContents(), [
-          'LittleLemonAPI',
-          'LittleLemon_Project',
-          'LittleLemon',
-        ])
-        const inventory = await page
-          .locator('.timeline [data-project]')
-          .evaluateAll((els) =>
-            els.map((el) => [
-              el.dataset.project,
-              el.textContent,
-              el.closest('section.chapter').id,
-              el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
-            ]),
-          )
-        assert.deepEqual(
-          inventory,
-          data.map((p) => [p.slug, p.name, 'chapter-' + p.chapter, true]),
+        await go('/')
+        const rooms = page.locator('.room')
+        assert.equal(await rooms.count(), 4)
+        assert.equal(await page.locator('main img').count(), 4)
+        assert.equal(await page.locator('.studies a').count(), 22)
+        assert.equal(await page.locator('.exhibit').count(), 1)
+        assert.equal(await page.locator('.studies .study-group a').count(), 3)
+        assert.equal(
+          await page.locator('.studies :is(img,p,figure,.note,.stop),[href*="/codex"]').count(),
+          0,
         )
-        const issues = await page.evaluate((mobile) => {
-          const errors = []
-          const track = getComputedStyle(document.querySelector('.timeline'), '::before')
-          if (track.width !== '1px' || track.backgroundColor === 'rgba(0, 0, 0, 0)')
-            errors.push('thin timeline rule')
-          const probe = document.createElement('span')
-          probe.style.cssText = 'position:absolute;width:68ch'
-          document.querySelector('.journal-home').append(probe)
-          const max = probe.getBoundingClientRect().width
-          probe.remove()
-          const margin = document.querySelector('.entry .notes').getBoundingClientRect().x
-          if (
-            !mobile &&
-            [...document.querySelectorAll('.chapter-index .dates')].some(
-              (date) => Math.abs(date.getBoundingClientRect().x - margin) > 1,
-            )
+        let bottom = 0
+        for (let i = 0; i < 4; i++) {
+          const room = rooms.nth(i)
+          const items = data.filter((p) => p.chapter === i + 1)
+          const box = await room.boundingBox()
+          assert(box.y >= bottom - 1 && box.height > 0)
+          bottom = box.y + box.height
+          assert.equal(await room.locator(':scope > .studies:last-child h3').innerText(), 'Studies')
+          assert.deepEqual(
+            await room.locator('[data-project]').evaluateAll((els) => els.map((el) => el.dataset.project)),
+            items.map((p) => p.slug),
           )
-            errors.push('index date alignment')
-          const contentX = document.querySelector('.entry h3').getBoundingClientRect().x
-          for (const el of document.querySelectorAll('.chapter h2,.entry h3,.entry .reading p')) {
-            if (Math.abs(el.getBoundingClientRect().x - contentX) > 1)
-              errors.push('reading column alignment')
-          }
-          if (
-            !mobile &&
-            Math.abs(document.querySelector('.opening h1').getBoundingClientRect().x - contentX) > 1
+          assert.deepEqual(
+            await hrefs(room.locator('.studies a')),
+            items.filter((p) => !p.exhibit).map((p) => (p.flagship ? route(p) : '#repo-' + p.slug)),
           )
-            errors.push('title alignment')
-          for (const el of document.querySelectorAll('main, .opening, .chapter, .entry, .timeline')) {
-            const css = getComputedStyle(el)
-            if (
-              ['sticky', 'fixed', 'absolute'].includes(css.position) ||
-              css.scrollSnapType !== 'none' ||
-              css.boxShadow !== 'none' ||
-              css.backgroundImage !== 'none'
-            )
-              errors.push('unobstructed document flow')
-          }
-          let bottom = 0
-          for (const row of document.querySelectorAll('.entry')) {
-            const box = row.getBoundingClientRect()
-            const rect = (s) => row.querySelector(s).getBoundingClientRect()
-            const date = rect('.rail'),
-              title = rect('h3'),
-              note = rect('aside')
-            if (box.top < bottom - 1 || box.height <= 0 || getComputedStyle(row).position === 'fixed')
-              errors.push('normal flow')
-            bottom = box.bottom
-            if (mobile) {
-              if (
-                date.bottom > title.top + 1 ||
-                Math.abs(title.x - date.x) > 1 ||
-                Math.abs(title.x - note.x) > 1 ||
-                date.x < 16
-              )
-                errors.push('stacked rows')
-            } else {
-              const reading = rect('.reading')
-              if (
-                getComputedStyle(row).display !== 'grid' ||
-                getComputedStyle(row).gridTemplateColumns.split(' ').length !== 3 ||
-                Math.abs(date.width - 160) > 0.5 ||
-                date.right >= reading.x ||
-                reading.right >= note.x ||
-                Math.abs(note.x - margin) > 1 ||
-                Math.abs(note.x - reading.right - 40) > 1 ||
-                Math.abs(reading.x - date.right - 40) > 1 ||
-                reading.width > max + 1 ||
-                reading.width < 420
-              )
-                errors.push('three columns')
-            }
-            if (row.querySelector('p') && rect('p').width > max + 1) errors.push('68ch')
-            if (
-              row.classList.contains('milestone') &&
-              box.height -
-                (row.querySelector('.project-shot')
-                  ? rect('.project-shot').height + (mobile ? 24 : 36)
-                  : 0) >
-                (mobile ? 435 : 250)
-            )
-              errors.push('compact milestone ' + row.querySelector('h3').textContent)
-          }
-          return errors
-        }, mobile)
-        assert.deepEqual(issues, [])
-        await layout(page)
+          assert(
+            await room
+              .locator('.studies li')
+              .evaluateAll(
+                (rows, limit) => rows.every((el) => el.offsetHeight <= limit),
+                mobile ? 245 : 156,
+              ),
+          )
+        }
+        for (let i = 0; i < 4; i++) {
+          await use(page.locator('.gallery-index a').nth(i))
+          await page.waitForURL(baseURL + '/#chapter-' + (i + 1))
+          assert(Math.abs((await rooms.nth(i).boundingBox()).y) < 2)
+        }
+        await go('/')
       },
     )
-    await check('F6', 'native vertical scrolling without snapping or overlays', async () => {
-      assert.equal(await page.evaluate(() => window.scrollY), 0)
-      await page.mouse.move(120, 350)
-      await page.mouse.wheel(0, 320)
-      await page.waitForFunction(
-        () => window.scrollY === 320 && !document.documentElement.classList.contains('lenis-scrolling'),
-      )
-      await page.mouse.wheel(0, -320)
-      await page.waitForFunction(
-        () => window.scrollY === 0 && !document.documentElement.classList.contains('lenis-scrolling'),
-      )
+    await check('F5', 'approved copy and original WebP captures from the prototype', async () => {
+      const ref = await reference(context)
+      try {
+        const exhibit = page.locator('#chapter-3 .exhibit')
+        assert.equal(await exhibit.getAttribute('data-project'), 'journalfinder')
+        for (const [target, source] of [
+          ['header', 'header'],
+          ['.closing h3', 'body>.pad h2'],
+          ['.closing p', 'body>div.pad p:first-of-type'],
+        ]) {
+          assert.equal(await exhibit.locator(target).innerText(), await ref.locator(source).innerText())
+        }
+        const stops = data.find((p) => p.exhibit).exhibit.stops
+        assert.equal(stops.length, 4)
+        for (const [i, stop] of stops.entries()) {
+          const item = exhibit.locator('.stop').nth(i)
+          const sample = ref.locator('.stop').nth(i)
+          assert.deepEqual(await item.locator('.note>*').allTextContents(), [
+            String(i + 1) + ' / 4',
+            stop.title,
+            stop.note,
+          ])
+          assert.equal(
+            await item.locator('.note').textContent(),
+            await sample.locator('.note').textContent(),
+          )
+          const img = item.locator('img')
+          assert.equal(await img.getAttribute('alt'), await sample.locator('img').getAttribute('alt'))
+          assert.equal(await img.getAttribute('src'), stop.image)
+          assert.match(stop.image, /^\/journalfinder\/stop-\d\.webp$/)
+          assert.equal(
+            'data:image/webp;base64,' + (await readFile(fileFor(stop.image))).toString('base64'),
+            await sample.locator('img').getAttribute('src'),
+          )
+          await img.evaluate((el) => el.decode())
+        }
+        assert.equal(await exhibit.locator('.closing a').getAttribute('href'), '/work/journalfinder/')
+      } finally {
+        await ref.close()
+      }
     })
     await check(
       'F14',
-      'wheel scroll draws the rail, reveals images and hands sticky titles to the next chapter',
+      'prototype geometry, fades, final zoom, breakpoint and live reduced motion',
       async () => {
-        await page.locator('html.lenis').waitFor()
-        const rail = page.locator('.commit-line')
-        const progress = () =>
-          rail.evaluate(
-            (el) => el.getBoundingClientRect().height / el.parentElement.getBoundingClientRect().height,
-          )
-        const initial = await progress()
-        assert(initial < 0.05)
-        await page.mouse.wheel(0, 1000)
-        await page.waitForFunction(
-          () => scrollY === 1000 && !document.documentElement.classList.contains('lenis-scrolling'),
-        )
-        assert((await progress()) > initial)
-        await page.waitForFunction(
-          () => window.reveals.has('project-shot') && window.reveals.has('reading'),
-        )
-        for (let i = 1; i <= 4; i++) {
-          const section = page.locator('#chapter-' + i)
-          await section.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top + 350))
-          const heading = section.locator('.chapter-heading.stuck')
-          await heading.waitFor()
-          assert(Math.abs((await heading.boundingBox()).y) < 1)
-          assert.equal(await page.locator('.chapter-heading.stuck').count(), 1)
+        if (mobile) await stacked(page)
+        else {
+          const ref = await reference(context)
+          try {
+            for (const progress of [0, 0.14, 0.25, 0.41, 0.5, 0.66, 0.75, 0.91, 0.98, 1]) {
+              const [actual, expected] = await Promise.all([
+                sampleFrame(page, progress),
+                sampleFrame(ref, progress),
+              ])
+              assert.equal(actual.length, expected.length)
+              for (const [i, value] of expected.entries()) {
+                assert(
+                  Math.abs(actual[i] - value) < (i < 5 ? 0.003 : 2),
+                  'frame ' + progress + ' metric ' + i + ' expected ' + value + ' got ' + actual[i],
+                )
+              }
+            }
+            await page.mouse.move(120, 350)
+            await page.mouse.wheel(0, 360)
+            await page.waitForFunction(
+              () => document.querySelector('.stage').getBoundingClientRect().top < -200,
+            )
+          } finally {
+            await ref.close()
+          }
         }
-        assert((await progress()) > 0.5)
         await page.emulateMedia({ reducedMotion: 'reduce' })
-        await page.locator('html.lenis').waitFor({ state: 'detached' })
-        assert.equal(await progress(), 1)
-        assert(
-          await page
-            .locator('.reading,.project-shot,.case-text section,.chapter-index li')
-            .evaluateAll((els) =>
-              els.every(
-                (el) => getComputedStyle(el).opacity === '1' && getComputedStyle(el).transform === 'none',
-              ),
-            ),
-        )
+        await page.locator('.moving').waitFor({ state: 'detached' })
+        await stacked(page)
         await checkTheme(page, theme)
         await page.emulateMedia({ reducedMotion: 'no-preference' })
-        await page.locator('html.lenis').waitFor()
-        await page.evaluate(() => scrollTo(0, 0))
-        await page.waitForFunction(
-          () => document.querySelector('.commit-line').getBoundingClientRect().height < 100,
-        )
+        if (!mobile) {
+          await page.setViewportSize({ width: 899, height: 820 })
+          await page.locator('.moving').waitFor({ state: 'detached' })
+          await stacked(page)
+          await page.setViewportSize({ width: 900, height: 820 })
+          await page.locator('.moving').waitFor()
+          await page.setViewportSize(options.viewport)
+        }
+        await go('/')
       },
     )
-    await check('F7', 'all seven parts of each inline case study, in order', async () => {
-      for (const p of cases) {
-        const row = page
-          .locator('.entry.case')
-          .filter({ has: page.locator('[data-project="' + p.slug + '"]') })
-        const study = row.locator('.case-text')
-        assert.deepEqual(await study.locator('h4').allTextContents(), [
-          'The problem',
-          'What I built',
-          'Architecture',
-          'One hard decision',
-          'Evidence',
-          'What I’d change',
-        ])
-        assert.deepEqual(
-          await study.evaluate((el) =>
-            [...el.children].map((n) => n.querySelector('p,figure')?.textContent ?? n.className),
-          ),
-          [
-            p.study.problem,
-            p.study.built,
-            p.study.architecture.join(''),
-            p.study.decision,
-            p.study.evidence,
-            p.study.limits,
-            'repo',
-          ],
-        )
-        assert(
-          await study.evaluate((el) =>
-            [...el.children].every(
-              (n) =>
-                n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && n.offsetHeight > 0,
-            ),
-          ),
-        )
-        assert((await row.locator('.notes').textContent()).includes(p.study.role))
-        assert.equal(await row.locator('h3 a').getAttribute('href'), route(p))
-        if (p.repoUrl) assert.equal(await study.locator('.repo a').getAttribute('href'), p.repoUrl)
-        else {
-          assert.match(await study.locator('.repo').innerText(), /Private repository/)
-          assert.equal(await study.locator('a,button').count(), 0)
-        }
-      }
+    await check('F8', 'Home study opens, closes on Escape and returns focus', async () => {
+      const item = page.locator('#open-littlelemon-api')
+      await use(item)
+      await page.locator('dialog[open]').waitFor()
+      assert.equal(page.url(), baseURL + '/#repo-littlelemon-api')
+      await press('Escape')
+      await page.locator('dialog').waitFor({ state: 'detached' })
+      assert(await active(item))
+      await go('/work/')
     })
     await check(
       'F13',
@@ -698,11 +531,6 @@ async function test(browser, baseURL, mobile, theme) {
         const count = page.locator('.thread-bar output')
         const assertCleared = async () => {
           assert.equal(await line.count(), 0)
-          assert(
-            await page
-              .locator('.commit-line')
-              .evaluate((el) => getComputedStyle(el).visibility === 'visible'),
-          )
           assert.equal(await count.innerText(), data.length + ' projects')
           assert.equal(
             await page.locator('[data-state]:not([data-state=idle]),[aria-pressed=true]').count(),
@@ -711,17 +539,9 @@ async function test(browser, baseURL, mobile, theme) {
         }
         await assertCleared()
         for (const t of threads) {
-          const previousHeight = await page
-            .locator('.commit-line')
-            .evaluate((el) => el.getBoundingClientRect().height)
           await use(button(t))
           await line.waitFor()
           assert.equal(await line.evaluate((e) => getComputedStyle(e).animationDuration), '0.4s')
-          assert(
-            await page
-              .locator('.commit-line')
-              .evaluate((el) => getComputedStyle(el).visibility === 'hidden'),
-          )
           await line.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
           const expected = data.filter((p) => p.threads.includes(t)).map((p) => p.slug)
           assert.equal(await count.innerText(), t + ': ' + expected.length + ' projects')
@@ -789,10 +609,6 @@ async function test(browser, baseURL, mobile, theme) {
           }
           await use(button(t))
           await assertCleared()
-          const restored = await page
-            .locator('.commit-line')
-            .evaluate((el) => el.getBoundingClientRect().height)
-          assert(Math.abs(restored - previousHeight) < 1)
         }
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await button('React').focus()
@@ -805,12 +621,12 @@ async function test(browser, baseURL, mobile, theme) {
         await page.emulateMedia({ reducedMotion: 'no-preference' })
       },
     )
-    await check('F8', 'home detail panel returns focus and preserves the thread', async () => {
+    await check('F8', 'Work detail panel returns focus and preserves the thread', async () => {
       await use(button('Django'))
       const item = page.locator('#open-littlelemon-api')
       await use(item)
       await page.locator('dialog[open]').waitFor()
-      assert.equal(page.url(), baseURL + '/#repo-littlelemon-api')
+      assert.equal(page.url(), baseURL + '/work/#repo-littlelemon-api')
       await press('Escape')
       await page.locator('dialog').waitFor({ state: 'detached' })
       assert(await active(item))
@@ -829,6 +645,13 @@ async function test(browser, baseURL, mobile, theme) {
         'LittleLemon_Project',
         'LittleLemon',
       ])
+      const columns = await page
+        .locator('.entry')
+        .first()
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' '))
+      assert.equal(columns.length, mobile ? 1 : 3)
+      if (!mobile) assert.equal(columns[0], '160px')
+      assert.equal(await page.locator('.work .entry img').count(), 0)
       const rail = await page.locator('.rail').first().boundingBox()
       const name = await page.locator('[data-project]').first().boundingBox()
       assert(mobile ? rail.y + rail.height <= name.y : rail.x + rail.width <= name.x)
@@ -989,6 +812,8 @@ async function test(browser, baseURL, mobile, theme) {
       for (const path of routes) {
         await go(path)
         await layout(page)
+        assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex')
+        assert.match(await readFile(fileFor(path), 'utf8'), /<meta name="robots" content="noindex"\s*\/?>/)
         const title = await page.title()
         const description = await page.locator('meta[name=description]').getAttribute('content')
         assert(title && description)
@@ -1039,7 +864,7 @@ async function test(browser, baseURL, mobile, theme) {
       await go('/')
       await page.mouse.move(0, 0)
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.locator('html.lenis').waitFor({ state: 'detached' })
+      await page.locator('.moving').waitFor({ state: 'detached' })
       await page.screenshot({ path: 'check-' + label + '.png', fullPage: true, animations: 'disabled' })
       assert.deepEqual(errors, [])
     })

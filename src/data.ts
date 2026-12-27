@@ -11,7 +11,17 @@ interface Study {
   limits: string
 }
 
+export interface Exhibit {
+  intro: string
+  metadata: string
+  hint: string
+  stops: { image: string; alt: string; title: string; note: string }[]
+  closingTitle: string
+  closingNote: string
+}
+
 export interface Project {
+  exhibit?: Exhibit
   name: string
   slug: string
   chapter: number
@@ -83,3 +93,12 @@ export const pages = [
     description: 'This page is unavailable. Return to the portfolio or browse projects.',
   },
 ]
+
+export const timeline = chapters.map(([roman, title, period], index) => {
+  const rows = new Map<string, Project[]>()
+  for (const p of projects.filter((p) => p.chapter === index + 1)) {
+    const key = p.group ?? p.slug
+    rows.set(key, [...(rows.get(key) ?? []), p])
+  }
+  return { roman, title, period, rows: [...rows.values()] }
+})

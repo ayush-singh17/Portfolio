@@ -332,6 +332,39 @@
       "decision": "I added topics, keywords and recent paper titles to each profile. That gives the model more context, but makes the index more expensive to refresh and risks leaking the answer into an evaluation.",
       "evidence": "On the SPECTER2 base pilot, recall at five rose from 50.8% to 76.7% with enriched profiles and titles. The evaluation used an 80/20 paper split across roughly 200 journals. Each held-out abstract had to retrieve its publishing journal.",
       "limits": "Those pilot scores say little about performance across the full catalogue. I’d repeat the test with the whole index and a time-based split."
+    },
+    "exhibit": {
+      "intro": "You’ve finished the paper. Now there are 29,553 journals, and picking the wrong one can cost months.",
+      "metadata": "Research project, 2026 · React, Django, FastAPI, SPECTER2, BM25",
+      "hint": "Scroll to step closer ↓",
+      "stops": [
+        {
+          "image": "/journalfinder/stop-1.webp",
+          "alt": "JournalFinder abstract input form",
+          "title": "The abstract box",
+          "note": "Paste an abstract or keywords. The search reads meaning and exact terms together: SPECTER2 and BM25."
+        },
+        {
+          "image": "/journalfinder/stop-2.webp",
+          "alt": "Ranked journal results with filters",
+          "title": "The ranked list",
+          "note": "One list, best match first. Lower-quartile journals are capped so they don’t crowd out stronger ones."
+        },
+        {
+          "image": "/journalfinder/stop-3.webp",
+          "alt": "Expanded card with reasons and score breakdown",
+          "title": "Why this journal",
+          "note": "A score you can’t question isn’t much use, so each result shows what went into it."
+        },
+        {
+          "image": "/journalfinder/stop-4.webp",
+          "alt": "Submission timeline for three journals",
+          "title": "What happens after rejection",
+          "note": "The timeline lines up first, second and third choices, so one “no” doesn’t restart the search."
+        }
+      ],
+      "closingTitle": "What I’m still working on",
+      "closingNote": "Relevance. I added topics, keywords and paper titles to each journal’s profile. In a pilot on about 200 journals, recall at five rose from 50.8% to 76.7%. That doesn’t yet show how it performs across the full catalogue."
     }
   },
   {
@@ -505,23 +538,6 @@
         "source": "https://github.com/ayush-singh17/gullak/tree/ba16a043fd059b1c9d5df7d4f24a838d3b581797"
       }
     ]
-  },
-  {
-    "slug": "codex",
-    "name": "codex",
-    "chapter": 3,
-    "summary": "An empty public repository with no commits yet.",
-    "stack": [],
-    "threads": [],
-    "firstCommit": null,
-    "lastCommit": null,
-    "mainFolders": [],
-    "repoUrl": "https://github.com/ayush-singh17/codex",
-    "visibility": "public",
-    "status": "Empty repository",
-    "teamRole": null,
-    "flagship": false,
-    "screenshots": []
   },
   {
     "slug": "flappy-bird",

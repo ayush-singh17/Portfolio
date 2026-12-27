@@ -1,11 +1,6 @@
 # FEATURE_MAP.md: Developer Portfolio
 
-What a visitor can do, and how `verify.mjs` proves it. Read with `DESIGN.md`; where they differ, this file wins.
-
-## Current scope
-Redesign Home only, using React, TypeScript, Vite and Tailwind. Keep the other routes working. Use original content and genuine project screenshots. Use GSAP ScrollTrigger and Lenis for the motion described below. No deployment.
-
-Run Playwright against the built pages. Each verification group prints PASS or FAIL with its feature ID. Never invent data, dates or screenshots. An unavailable private history stays undisclosed. An empty repo has no commit dates.
+The supplied `prototype/journalfinder-room.html` is the authority for Home. Test the production build in Playwright at 1440px and 360px in both themes. Each group prints PASS or FAIL. Keep existing routes and publish nothing.
 
 ## Routes
 `/`, `/work/`, `/work/<slug>/` (five), `/about/`, `/contact/`, `404`. Phase 2: `/how-i-built-this/`. Phase 3: `/playground/`.
@@ -32,26 +27,20 @@ The visitor gets their system theme and can switch from any page. The choice per
 Use a corner theme control on Home and plain navigation in the footer. Keep email, GitHub and LinkedIn. Preserve secondary route navigation.
 - **Verify:** keyboard navigation, Escape on the secondary menu, approved destinations, theme placement and 44px controls.
 
-### F3. Opening
-Name, one sentence and four chapter links. Let the type and whitespace establish the pace.
-- **Verify:** static HTML remains readable without JavaScript. Each link reaches the corresponding Home chapter. No hero, illustration, floating navigation bar or promotional button.
+### F3. Gallery
+Four index links lead to four rooms. Home contains a single name, introduction, fixed Light / dark control, room index and footer. Verify anchors, static HTML and keyboard access. Reject hero artwork, carousels, project pagers and the former Home timeline.
 
-### F4. Terminal
-A GSAP timeline runs a brief `git log --oneline` introduction inside the index on first entry to Home. All chapter links remain operable. Keep the existing Work replay separate.
-- **Verify:** skip by click, tap and Escape, natural end under four seconds, once per session and absent with reduced motion.
+### F4. Work replay
+Keep the skippable terminal replay on Work alone. Verify pointer, touch, Escape, once per session, timed completion and reduced motion.
 
-### F5. Real project captures
-Show large inline screenshots, with intrinsic dimensions, descriptive alternatives, captions and source information. Projects without a safe capture keep their text and architecture.
-- **Verify:** images decode, use local assets, retain aspect ratio and fit the page at both widths. No carousel, illustration or project pager.
+### F5. JournalFinder
+Verify the four local captures byte for byte against the supplied prototype, along with the exact introduction, titles, notes, image alternatives and closing pilot context. Each stop comes from projects.json. Link the existing full study.
 
-### F6. Story timeline
-All four chapters and every project from DESIGN.md section 7 flow down Home. Use a 160px desktop rail, a reading column up to 68ch and aligned margin notes. Group the three Little Lemon backends with individual links. Retain the compact Work index.
-- **Verify:** each project once per index, chronological placement, sticky chapter headings, mobile stacking, normal scroll access and no overflow at 360px.
+### F6. Studies
+Every room ends with compact project links for all its other entries. No other project has stops, notes, screenshots or inline results on Home. Check project membership and order, the shared backend row, the removal of the empty repository, and the full Work index.
 
-### F7. Case studies
-Home shows the seven parts in DESIGN.md in chapter order with roles in the margin. The existing standalone sequence is JournalFinder, PMinds, anime assistant, Provenance Engine, Movie Booking. Each has: problem, what I built, my role, architecture diagram, one hard decision, evidence with its conditions, limits and what I'd change, repo link, next project.
-- Provenance Engine says "Private repository", with no link or dead button.
-- **Verify:** all blocks present and in order; diagrams readable at 360px.
+### F7. Standalone case studies
+Preserve the five existing routes with evidence, architecture, trade-offs, limits, credit, next links and private repository handling. Verify section order, links and diagrams at 360px.
 
 ### F8. Repo detail panel
 For repos without a case study. Side panel on desktop, full screen on mobile. Shows summary, stack, first and last commit, main folders and GitHub link.
@@ -68,21 +57,20 @@ About: story, education, research, how I work. Contact: direct links and copy-em
 - **Verify:** copy button confirms; an unknown URL shows 404 with links home and to Work.
 
 ### F11. Basics
-Each page has a title, description, link preview and favicon. 2px focus outline, 44px touch targets, reduced motion respected.
+Each page has a robots noindex directive, a title, description, link preview and favicon. 2px focus outline, 44px touch targets, reduced motion respected.
 - **Verify:** metadata unique per page; keyboard-only pass; no console errors.
 
 ### F12. Data and safety
-One `projects.json`: `slug, name, chapter, summary, stack, threads, firstCommit, lastCommit, mainFolders, repoUrl, visibility, status, teamRole, flagship, screenshots`.
+One `projects.json`: `slug, name, chapter, summary, stack, threads, firstCommit, lastCommit, mainFolders, repoUrl, visibility, status, teamRole, flagship, screenshots, optional exhibit with stops`.
 - No private code, personal data or keys in the site or its repo.
 - **Verify:** required fields present; private entries have `repoUrl: null`.
 
-### F13. Trace a thread
+### F13. Trace a thread on Work
 React, Django, APIs, databases, AI/ML and security select a single thread. Draw the line between the outer matching nodes and mute unrelated projects. Count each repo separately. Select again to clear.
 - **Verify:** mouse, touch, Enter and Space, exact data-derived counts, geometry, dimming, reset and reduced motion.
 
-### F14. Scroll choreography
-Use Lenis with GSAP ScrollTrigger on Home. Reveal projects and screenshots as the reader reaches them. Keep each chapter heading in view until the next chapter takes over. Draw the commit line with scroll progress.
-- **Verify:** real scrolling advances the rail, reveals project content and keeps the current heading in view. Check same-page anchors, line restoration after filtering and live reduced-motion changes. With reduced motion disable smoothing, intro and reveal animations, display all content and the full line, and preserve both themes.
+### F14. Room movement
+Compare the actual gallery with the prototype at fixed scroll positions, including transitions and final zoom out. Verify the sticky stage, opacity, transforms, note placement, progress and end of pinning. Check stacked mobile, live reduced motion and the boundary between 899px and 900px.
 
 ## Review
 Run the build, type check, lint and browser checks. Capture Home in both themes at desktop and 360px. Supply a local screen recording for human review. Do not deploy. The build log, reel, avatar and playground are outside this iteration.

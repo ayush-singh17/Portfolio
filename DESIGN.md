@@ -6,8 +6,8 @@ Tell the story of how my development work evolved, from first interfaces to AI a
 - **Readers:** recruiters skimming for about a minute, and engineers reading in depth.
 - **Success:** a skimmer gets the arc from chapter titles alone; an engineer can check claims against public repos, and see clearly which work is private.
 
-## 2. Mood
-An annotated engineering journal with the pacing of a visual essay. Use adamperlis.com as a reference for rhythm and restraint only. Write original code and copy. Use the portfolio owner’s projects and screenshots. Let an expansive project image follow a short entry, then leave room for the reader to pause before a new chapter.
+## 2. Gallery direction
+The approved `prototype/journalfinder-room.html` takes precedence over both documents for Home layout, copy and motion. Give each chapter a room. Let the visitor move through the work by scrolling. Use the prototype’s own screen captures and writing for JournalFinder.
 
 ## 3. Color tokens
 | Token | Light | Dark | Use |
@@ -22,30 +22,16 @@ An annotated engineering journal with the pacing of a visual essay. Use adamperl
 - Follow the system theme by default, with a visible toggle that remembers the choice.
 - Cobalt is the only accent. Color is never the only signal.
 
-## 4. Typography
-- **Display:** Bricolage Grotesque, 600–700
-- **Body:** Source Serif 4, 400 and 600
-- **Meta:** IBM Plex Mono, 400 (dates, stacks, repo names)
+## 4. Typography and space
+Use Bricolage Grotesque 700 for display headings, Source Serif 4 at 18px/1.6 for prose and IBM Plex Mono at 13px for labels. Project introductions and closing notes have 18vh vertical padding, 8vw side padding, an 80vh minimum height, 24px gaps and a 34em reading measure. The project heading scales from 48px to 120px at 9vw. Stop titles are 28px. Preserve the full images on the pale or dark wall.
 
-| Style | Desktop | Mobile | Line height |
-|---|---|---|---|
-| Home title | 96px | 52px | 1.05 |
-| Chapter title | 52px | 32px | 1.1 |
-| Project title | 36px | 26px | 1.2 |
-| Body | 19px | 17px | 1.65 |
-| Meta | 13px | 13px | 1.5 |
+## 5. Home
+Open with Ayush Singh, one sentence and an index of four linked rooms. Fix Light / dark 16px from the top right. Use native vertical scrolling. End with plain navigation and the approved contact links. Omit the résumé, logo, illustration, hero, carousel and terminal on Home.
 
-Scale headings fluidly between viewports. Keep reading text within 68ch. Give photographs and screenshots their natural proportions.
+## 6. Rooms
+Room III opens with JournalFinder as Work 1. Follow its introduction with four stops, then the supplied closing note including the pilot qualification. Link to the existing full study. Data for each feature lives on its project in `src/data/projects.json`. The same component renders any approved set of stops, each with an image, alternative text, title and note.
 
-## 5. Spacing and surfaces
-Use generous margins, a 4px spacing unit, 40px desktop gutters, fine rules and a clear pause between chapters. Let the work fill the frame. Reserve the accent for navigation, focus, progress and selected threads. Keep the document flat and free of decorative cards.
-
-## 6. Home layout
-- Open with Ayush Singh, a single sentence, a terminal replay within the four-line chapter index, and a corner theme toggle. Keep the opening compact enough to show the beginning of the journal in a desktop viewport.
-- Maintain a 160px date rail, a central reading column and a technical margin. Wide screenshots can span the reading column and margin. Place a concise caption with each image.
-- Use one column on phones with a thin left rule, dates above the entries and no horizontal scroll. Keep headings clear of content and keyboard focus.
-- Keep all four chapters in the document in chronological order. Use sticky chapter titles within their own sections. Keep the six thread filters and inline case studies. End with the approved contact links. Omit the résumé.
-- This iteration changes Home only. Preserve existing secondary routes, panel links, case study URLs and the footer. No hero, logo bar or carousel.
+End each room with compact Studies for its remaining projects, in chapter order. Where there is no approved walkthrough, show just the room heading and Studies. Group the three Little Lemon backends on one row with separate links. Never extrapolate captions or results from existing project summaries. Keep case studies, detail panels and thread tracing accessible through the secondary routes.
 
 ## 7. Story arc
 Ordered by each repo's first commit. ★ is a case study.
@@ -54,11 +40,11 @@ Ordered by each repo's first commit. ★ is a case study.
 |---|---|---|
 | I. First interfaces and prompts | Jul–Aug 2025 | Little-Lemon-Project, Notes-App, Prompt-Engineering-Article-Summary-Chatbot, Prompt-Engineering-Chatbot-Resume-Builder- |
 | II. Backends that have to hold up | Mar–Jun 2026 | ★ movie_booking_system, Hotel_Management_system, LittleLemonAPI, LittleLemon_Project, LittleLemon, ayush-singh17 |
-| III. AI products | May–Nov 2026 | ★ multi_domain_recommendation_system (JournalFinder), ★ Pminds, Web-tech, Portfolio, codex, weather, gullak |
+| III. AI products | May–Nov 2026 | ★ multi_domain_recommendation_system (JournalFinder), ★ Pminds, Web-tech, Portfolio, weather, gullak |
 | IV. Under the hood | Nov–Dec 2026 | ★ anime-assistant, gpt2-from-scratch, ★ Provenance Engine (private), RDetect, Digital-Speedometer, Flappy-Bird, VampSurvivor |
 
 ## 8. Components
-**Case study** (in this order): the problem, what I built, architecture diagram, one hard decision and its trade-off, evidence (tests or measurements), what I would change, repo link.
+**Standalone case study** (in this order): the problem, what I built, architecture diagram, one hard decision and its trade-off, evidence (tests or measurements), what I would change, repo link.
 
 **Private project:** marked "Private repository", with no GitHub link or dead button. The case study shows only what I choose to publish. Dates and stack are typed into `projects.json` by hand.
 
@@ -77,20 +63,13 @@ Ordered by each repo's first commit. ★ is a case study.
 - Each repo has its own URL (`#repo-<slug>`); the Back button closes the panel.
 - Escape closes it, focus moves in on open and returns on close.
 
-## 9. Signature interaction: trace a thread
-- A small set of threads: React, Django, APIs, databases, AI/ML, security.
-- Selecting one draws a single cobalt line down the rail through every matching project; others fade but stay readable.
-- A text count appears, for example "Django: N projects".
-- Works by click, tap and keyboard. Selecting again clears it.
-- The selected thread takes over the commit rail, draws in about 400ms and clears back to scroll progress on deselection. Both states are instantaneous with reduced motion.
+## 9. Work index
+Keep the existing Work replay, 160px date rail, margin notes, and six thread filters on /work/. A selected thread connects matching nodes, dims unrelated entries and counts individual repositories. Selecting it again clears the line.
 
 ## 10. Motion and accessibility
-- Use GSAP and ScrollTrigger with Lenis on Home. Synchronize wheel smoothing, trigger updates and the animation clock. Keep the browser scrollbar, touch scrolling, keyboard navigation, anchors and Back working. Do not snap or force the reader through scenes.
-- Animate the terminal command and four chapter lines once per visit, in under four seconds. Support Skip and Escape. Keep navigation available throughout.
-- Reveal entries and screenshots as they enter the viewport. Use subtle upward movement, a soft fade and a considered pause around large images. Sticky chapter headings mark the current section. Draw a single continuous commit line as the reader scrolls.
-- With reduced motion, including a live preference change, stop smoothing and animations. Show the final index, entries, screenshots and full rail immediately. Keep the same content usable without JavaScript.
-- Meet WCAG AA, show a 2px accent focus outline, use semantic headings.
-- Touch targets at least 44px. No horizontal scroll at 360px wide.
+At 900px or wider with motion allowed, follow the prototype’s 520vh track with a sticky 100vh stage. Place the image frame at 4vw, 10vh, sized 64vw by 80vh. Put notes 4vw from the right and 14vh above the bottom in a 23vw column. Drive crossfades, scale, vertical drift and a 3px cobalt progress bar directly from scroll position. Use the prototype’s exact interpolation and final zoom out.
+
+Below 900px, without JavaScript or with reduced motion, stack every image and note in order with 40px vertical and 6vw side padding. No sticky stage, transforms or progress animation. React immediately to resizing and preference changes. Keep a visible focus outline, 44px controls, AA contrast and no horizontal overflow at 360px.
 
 ## 11. Content rules
 - Use only facts I can show in a repo or explain in an interview.
@@ -105,11 +84,11 @@ Ordered by each repo's first commit. ★ is a case study.
 Purple or neon gradients, identical three-card grids, glass effects on reading surfaces, stock illustrations, emoji as icons.
 
 ## 13. Build
-- React, TypeScript, Vite, and Tailwind CSS (`@tailwindcss/vite`), with static output in `dist/`. Review locally. Do not deploy.
+- React, TypeScript, Vite, and Tailwind CSS (`@tailwindcss/vite`), with static output in `dist/`. All generated HTML includes robots noindex. Review locally. Do not deploy.
 - Build inside `src/` (entry `src/main.tsx`, root component `src/App.tsx`, styles `src/index.css`), preserving `index.html` and `vite.config.ts` rather than replacing Vite with standalone HTML files.
 - Project data lives in one `projects.json` (e.g. `src/data/projects.json`) imported with TypeScript types, so adding a repo means adding one entry.
 - Include a concise `<noscript>` fallback in `index.html` if JavaScript is disabled.
 - Check both themes at desktop and mobile widths, and verify `npm run build` and `npm run lint` pass before calling it done.
 
 ## 14. Review
-Run the build, type check, lint and Playwright tests on the production output. Record a real browser walkthrough of Home showing the opening, chapter transitions, project images, thread selection and theme switch. Leave the changes on a review branch. Keep private repository dates undisclosed.
+Run the build, type check, lint and Playwright verification. Supply a gallery recording and review captures for both themes and widths. Keep changes on the review branch.

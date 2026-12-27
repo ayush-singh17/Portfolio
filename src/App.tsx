@@ -11,7 +11,7 @@ const navigation = [
   ['Contact', '/contact/'],
 ]
 
-function ThemeSwitch() {
+function ThemeSwitch({ gallery = false }: { gallery?: boolean }) {
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     function update() {
@@ -39,8 +39,14 @@ function ThemeSwitch() {
   }
   return (
     <button className="theme icon" onClick={toggle} aria-label="Toggle color theme">
-      <Moon className="moon" />
-      <Sun className="sun" />
+      {gallery ? (
+        'Light / dark'
+      ) : (
+        <>
+          <Moon className="moon" />
+          <Sun className="sun" />
+        </>
+      )}
     </button>
   )
 }
@@ -197,8 +203,8 @@ export default function App({ path }: { path: string }) {
         Skip to content
       </a>
       {path !== '/' && <Header path={path} />}
-      <main className="wrap" id="main" tabIndex={-1}>
-        {path === '/' && <ThemeSwitch />}
+      <main className={path === '/' ? 'gallery' : 'wrap'} id="main" tabIndex={-1}>
+        {path === '/' && <ThemeSwitch gallery />}
         {project ? (
           <Study project={project} />
         ) : path === '/' ? (

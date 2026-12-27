@@ -1,6 +1,7 @@
+import { useProjectPanel } from './useProjectPanel'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, X, GitBranch, Check, Terminal } from 'lucide-react'
-import { chapters, projects, studies, studyPath } from './data'
+import { projects, chapters, timeline, studies, studyPath } from './data'
 import type { CaseProject, Project } from './data'
 import { Diagram, Labels, RepoLink } from './Project'
 
@@ -54,7 +55,7 @@ export function Study({ project: p }: { project: CaseProject }) {
   )
 }
 
-function Panel({ project: p }: { project: Project }) {
+export function Panel({ project: p }: { project: Project }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
@@ -115,15 +116,6 @@ function Panel({ project: p }: { project: Project }) {
 }
 
 const threads = ['React', 'Django', 'APIs', 'databases', 'AI/ML', 'security']
-const timeline = chapters.map(([roman, title, period], index) => {
-  const rows = new Map<string, Project[]>()
-  for (const p of projects.filter((p) => p.chapter === index + 1)) {
-    const key = p.group ?? p.slug
-    rows.set(key, [...(rows.get(key) ?? []), p])
-  }
-  return { roman, title, period, rows: [...rows.values()] }
-})
-
 function ThreadBar({ thread, select }: { thread: string; select: (value: string) => void }) {
   const count = projects.filter((p) => p.threads.includes(thread)).length
   return (
@@ -149,46 +141,10 @@ function ThreadBar({ thread, select }: { thread: string; select: (value: string)
   )
 }
 
-function CaseText({ project: p }: { project: CaseProject }) {
-  const s = p.study
-  return (
-    <div className="case-text">
-      <section>
-        <h4>The problem</h4>
-        <p>{s.problem}</p>
-      </section>
-      <section>
-        <h4>What I built</h4>
-        <p>{s.built}</p>
-      </section>
-      <section>
-        <h4>Architecture</h4>
-        <Diagram project={p} />
-      </section>
-      <section>
-        <h4>One hard decision</h4>
-        <p>{s.decision}</p>
-      </section>
-      <section>
-        <h4>Evidence</h4>
-        <p>{s.evidence}</p>
-      </section>
-      <section>
-        <h4>What I’d change</h4>
-        <p>{s.limits}</p>
-      </section>
-      <div className="repo">
-        <RepoLink project={p} />
-      </div>
-    </div>
-  )
-}
+type RowProps = { items: Project[]; open: (p: Project) => void; thread: string }
 
-type RowProps = { items: Project[]; open: (p: Project) => void; expanded: boolean; thread: string }
-
-function Row({ items, open, expanded, thread }: RowProps) {
+function Row({ items, open, thread }: RowProps) {
   const p = items[0]
-  const study = expanded && p.flagship ? studies.find((item) => item.slug === p.slug) : undefined
   const match = (item: Project) => (!thread ? 'idle' : item.threads.includes(thread) ? 'match' : 'dim')
   const state = items.some((item) => match(item) === 'match') ? 'match' : match(p)
   function link(item: Project) {
@@ -211,7 +167,7 @@ function Row({ items, open, expanded, thread }: RowProps) {
     )
   }
   return (
-    <article className={'entry columns ' + (study ? 'case' : 'milestone')} data-state={state}>
+    <article className="entry columns milestone" data-state={state}>
       <div className="rail mono">
         {p.firstCommit ? (
           <time dateTime={p.firstCommit}>{date(p.firstCommit)}</time>
@@ -232,30 +188,15 @@ function Row({ items, open, expanded, thread }: RowProps) {
       </div>
       <aside className="notes mono">
         {p.flagship && <div className="case-tag">Case study</div>}
-        {p.stack.length > 0 && (
-          <div className="tech">{p.stack.slice(0, study ? undefined : 2).join(' · ')}</div>
-        )}
+        {p.stack.length > 0 && <div className="tech">{p.stack.slice(0, 2).join(' · ')}</div>}
         {(p.teamRole || p.status !== 'Public') && <Labels project={p} />}
-        {(study || p.teamRole) && (
+        {p.teamRole && (
           <div className="role">
             <span>My role</span>
-            {study?.study.role ?? p.teamRole}
+            {p.teamRole}
           </div>
         )}
       </aside>
-      {expanded &&
-        p.screenshots.map((shot) => (
-          <figure key={shot.src} className="project-shot">
-            <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} />
-            <figcaption className="mono">
-              {shot.caption}
-              <a href={shot.source}>
-                Source <ArrowUpRight aria-hidden="true" />
-              </a>
-            </figcaption>
-          </figure>
-        ))}
-      {study && <CaseText project={study} />}
     </article>
   )
 }
@@ -282,32 +223,13 @@ function ThreadLine() {
   return <div className="thread-line" aria-hidden="true" ref={ref} />
 }
 
-export function Journal({ expanded = false }: { expanded?: boolean }) {
+function Journal() {
   const [thread, select] = useState('')
-  const [panel, setPanel] = useState<Project | null>(null)
-  function open(p: Project) {
-    history.pushState({ panel: p.slug }, '', '#repo-' + p.slug)
-    setPanel(p)
-  }
-  useEffect(() => {
-    function sync() {
-      const match = projects.find((p) => !p.flagship && location.hash === '#repo-' + p.slug)
-      if (match && history.state?.panel !== match.slug) {
-        history.replaceState(null, '', location.pathname)
-        open(match)
-      } else setPanel(match ?? null)
-    }
-    sync()
-    if (location.hash.startsWith('#chapter-'))
-      document.getElementById(location.hash.slice(1))?.scrollIntoView()
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
-  }, [])
+  const { open, panel } = useProjectPanel()
   return (
     <>
       <ThreadBar thread={thread} select={select} />
       <div className="timeline">
-        {expanded && <div className="commit-line" aria-hidden="true" />}
         {thread && <ThreadLine key={thread} />}
         {timeline.map(({ roman, title, period, rows }, i) => (
           <section key={roman} id={'chapter-' + (i + 1)} className="chapter" tabIndex={-1}>
@@ -317,7 +239,7 @@ export function Journal({ expanded = false }: { expanded?: boolean }) {
               <div className="mono">{period}</div>
             </div>
             {rows.map((items) => (
-              <Row key={items[0].slug} items={items} expanded={expanded} thread={thread} open={open} />
+              <Row key={items[0].slug} items={items} thread={thread} open={open} />
             ))}
           </section>
         ))}
