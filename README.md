@@ -1,6 +1,6 @@
 # Ayush Singh — portfolio
 
-A static React, TypeScript, Vite and Tailwind site. The build generates HTML for Home, Work, five case studies, About, Contact and the 404 page. React hydrates the generated markup for theme switching, the chapter replay, carousel, repository dialogs and clipboard support.
+A static React, TypeScript, Vite and Tailwind site. The build generates HTML for Home, Work, five case studies, About, Contact and the 404 page. React hydrates the generated markup for theme switching, thread tracing, the Work page replay, repository dialogs and clipboard support.
 
 ## Local development
 
@@ -18,7 +18,7 @@ node verify.mjs
 
 To use an existing Chromium binary, set `CHROMIUM_PATH` to its absolute path. The verifier starts a loopback server for `dist/` on an available port, runs Playwright and axe-core, and closes the server. It prints feature IDs and exits with a failure code on a failed check. It checks external link destinations against the approved public URLs without requiring third-party services to accept automated requests.
 
-The four full-page screenshots are written to the repo root as `check-desktop-light.png`, `check-desktop-dark.png`, `check-mobile-light.png` and `check-mobile-dark.png`. They are ignored by Git. Review them before publishing.
+The four full-page screenshots are written to the repo root as `check-desktop-light.png`, `check-desktop-dark.png`, `check-mobile-light.png` and `check-mobile-dark.png`. A fifth screenshot, `check-thread.png`, shows the desktop view with React selected. All five are ignored by Git. Review them before publishing.
 
 ## Content
 
@@ -28,4 +28,4 @@ The empty codex repository has no commit dates. Provenance Engine uses only the 
 
 ## Hosting
 
-Serve `dist/` at the site root with directory indexes and `404.html` as the error document. The site uses root-relative URLs. No API, credentials or deployment workflow are needed. Phase 2 and Phase 3 remain outside this build.
+Serve `dist/` at the site root with directory indexes and `404.html` as the error document. The site uses root-relative URLs. No API, credentials or deployment workflow are needed. Home includes the six thread filters. Each filter selects or clears a thread without hiding any entries. The rail connects the first and last matching rows. A grouped row counts each matching repository separately.

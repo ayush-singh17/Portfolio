@@ -49,7 +49,7 @@ export const links = [
   ['GitHub', github],
   ['LinkedIn', 'https://www.linkedin.com/in/ayush-singh-a0971b314/'],
 ]
-export const intro = 'I build web applications, AI tools, and the systems that connect them.'
+export const intro = 'I build web apps, recommendation systems and AI assistants.'
 export const studyPath = (p: Project) => '/work/' + p.slug + '/'
 export const pages = [
   { path: '/', title: 'Developer portfolio', description: intro },

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, X, GitBranch, Check, Terminal } from 'lucide-react'
 import { chapters, projects, studies, studyPath } from './data'
 import type { CaseProject, Project } from './data'
 import { Diagram, Labels, RepoLink } from './Project'
@@ -114,13 +114,89 @@ function Panel({ project: p }: { project: Project }) {
   )
 }
 
-function Row({ items, open }: { items: Project[]; open: (p: Project) => void }) {
+const threads = ['React', 'Django', 'APIs', 'databases', 'AI/ML', 'security']
+const timeline = chapters.map(([roman, title, period], index) => {
+  const rows = new Map<string, Project[]>()
+  for (const p of projects.filter((p) => p.chapter === index + 1)) {
+    const key = p.group ?? p.slug
+    rows.set(key, [...(rows.get(key) ?? []), p])
+  }
+  return { roman, title, period, rows: [...rows.values()] }
+})
+
+function ThreadBar({ thread, select }: { thread: string; select: (value: string) => void }) {
+  const count = projects.filter((p) => p.threads.includes(thread)).length
+  return (
+    <div className="thread-bar columns" role="group" aria-labelledby="trace">
+      <h2 id="trace">
+        <GitBranch size={17} />
+        Trace a thread
+      </h2>
+      <div className="thread-choices">
+        {threads.map((t) => (
+          <button key={t} onClick={() => select(thread === t ? '' : t)} aria-pressed={thread === t}>
+            {thread === t && <Check size={14} aria-hidden="true" />}
+            {t}
+          </button>
+        ))}
+      </div>
+      <output className="mono" aria-live="polite">
+        {thread
+          ? thread + ': ' + count + (count === 1 ? ' project' : ' projects')
+          : projects.length + ' projects'}
+      </output>
+    </div>
+  )
+}
+
+function CaseText({ project: p }: { project: CaseProject }) {
+  const s = p.study
+  return (
+    <div className="case-text">
+      <section>
+        <h4>The problem</h4>
+        <p>{s.problem}</p>
+      </section>
+      <section>
+        <h4>What I built</h4>
+        <p>{s.built}</p>
+      </section>
+      <section>
+        <h4>Architecture</h4>
+        <Diagram project={p} />
+      </section>
+      <section>
+        <h4>One hard decision</h4>
+        <p>{s.decision}</p>
+      </section>
+      <section>
+        <h4>Evidence</h4>
+        <p>{s.evidence}</p>
+      </section>
+      <section>
+        <h4>What I’d change</h4>
+        <p>{s.limits}</p>
+      </section>
+      <div className="repo">
+        <RepoLink project={p} />
+      </div>
+    </div>
+  )
+}
+
+type RowProps = { items: Project[]; open: (p: Project) => void; expanded: boolean; thread: string }
+
+function Row({ items, open, expanded, thread }: RowProps) {
   const p = items[0]
+  const study = expanded && p.flagship ? studies.find((item) => item.slug === p.slug) : undefined
+  const match = (item: Project) => (!thread ? 'idle' : item.threads.includes(thread) ? 'match' : 'dim')
+  const state = items.some((item) => match(item) === 'match') ? 'match' : match(p)
   function link(item: Project) {
     return (
       <a
         key={item.slug}
         data-project={item.slug}
+        data-state={match(item)}
         id={'open-' + item.slug}
         href={item.flagship ? studyPath(item) : '#repo-' + item.slug}
         onClick={(e) => {
@@ -130,38 +206,72 @@ function Row({ items, open }: { items: Project[]; open: (p: Project) => void }) 
         }}
       >
         {item.name}
-        {item.flagship ? <ArrowRight /> : <ArrowUpRight />}
+        <ArrowUpRight aria-hidden="true" />
       </a>
     )
   }
   return (
-    <article className="entry">
+    <article className={'entry columns ' + (study ? 'case' : 'milestone')} data-state={state}>
       <div className="rail mono">
-        {p.firstCommit
-          ? date(p.firstCommit)
-          : p.visibility === 'private'
-            ? 'Private history'
-            : 'No commits'}
+        {p.firstCommit ? (
+          <time dateTime={p.firstCommit}>{date(p.firstCommit)}</time>
+        ) : p.visibility === 'private' ? (
+          'Private history'
+        ) : (
+          'No commits'
+        )}
+        <span aria-hidden="true" className="node" />
       </div>
-      <div>
+      <div className="reading">
         <h3>{p.group || link(p)}</h3>
         {p.group ? (
           <div className="group-links flex flex-wrap gap-x-4">{items.map(link)}</div>
         ) : (
-          <p>{p.summary}</p>
+          !study && <p>{p.summary}</p>
         )}
-        {(p.status !== 'Public' || p.teamRole) && <Labels project={p} />}
-        {p.teamRole && <p className="role">{p.teamRole}</p>}
+        {study && <CaseText project={study} />}
       </div>
-      <aside className="mono">
+      <aside className="notes mono">
         {p.flagship && <div className="case-tag">Case study</div>}
-        {p.stack.slice(0, 2).join(' · ')}
+        {p.stack.length > 0 && (
+          <div className="tech">{p.stack.slice(0, study ? undefined : 2).join(' · ')}</div>
+        )}
+        {(p.teamRole || p.status !== 'Public') && <Labels project={p} />}
+        {(study || p.teamRole) && (
+          <div className="role">
+            <span>My role</span>
+            {study?.study.role ?? p.teamRole}
+          </div>
+        )}
       </aside>
     </article>
   )
 }
 
-export function Work() {
+function ThreadLine() {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const line = ref.current!
+    const root = line.parentElement!
+    function align() {
+      const nodes = root.querySelectorAll<HTMLElement>('.entry[data-state="match"] .node')
+      if (!nodes.length) return
+      const first = nodes[0].getBoundingClientRect()
+      const last = nodes[nodes.length - 1].getBoundingClientRect()
+      line.style.top = first.top + first.height / 2 - root.getBoundingClientRect().top + 'px'
+      line.style.height = Math.max(2, last.top - first.top) + 'px'
+    }
+    align()
+    const observer = new ResizeObserver(align)
+    observer.observe(root)
+    for (const row of root.querySelectorAll('article,.chapter-heading')) observer.observe(row)
+    return () => observer.disconnect()
+  }, [])
+  return <div className="thread-line" aria-hidden="true" ref={ref} />
+}
+
+export function Journal({ expanded = false }: { expanded?: boolean }) {
+  const [thread, select] = useState('')
   const [panel, setPanel] = useState<Project | null>(null)
   function open(p: Project) {
     history.pushState({ panel: p.slug }, '', '#repo-' + p.slug)
@@ -182,28 +292,81 @@ export function Work() {
     return () => window.removeEventListener('popstate', sync)
   }, [])
   return (
-    <div className="page work">
-      <h1>Work</h1>
-      <p>Four chapters, ordered by the first commit in each project.</p>
-      {chapters.map(([roman, name, period], i) => {
-        const rows = new Map<string, Project[]>()
-        for (const p of projects.filter((p) => p.chapter === i + 1)) {
-          const key = p.group ?? p.slug
-          rows.set(key, [...(rows.get(key) ?? []), p])
-        }
-        return (
-          <section key={roman} id={'chapter-' + (i + 1)} className="chapter">
-            <div className="eyebrow">
-              Chapter {roman} · {period}
+    <>
+      <ThreadBar thread={thread} select={select} />
+      <div className="timeline">
+        {thread && <ThreadLine key={thread} />}
+        {timeline.map(({ roman, title, period, rows }, i) => (
+          <section key={roman} id={'chapter-' + (i + 1)} className="chapter" tabIndex={-1}>
+            <div className="chapter-heading columns">
+              <div className="caption">Chapter {roman}</div>
+              <h2>{title}</h2>
+              <div className="mono">{period}</div>
             </div>
-            <h2>{name}</h2>
-            {[...rows].map(([key, items]) => (
-              <Row key={key} items={items} open={open} />
+            {rows.map((items) => (
+              <Row key={items[0].slug} items={items} expanded={expanded} thread={thread} open={open} />
             ))}
           </section>
-        )
-      })}
+        ))}
+      </div>
       {panel && <Panel project={panel} />}
+    </>
+  )
+}
+
+function HistoryReplay() {
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    if (media.matches) return
+    try {
+      if (sessionStorage.getItem('intro')) return
+      sessionStorage.setItem('intro', 'seen')
+    } catch {
+      return
+    }
+    const frame = requestAnimationFrame(() => setPlaying(true))
+    const end = () => setPlaying(false)
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') end()
+    }
+    const timer = setTimeout(end, 3000)
+    media.addEventListener('change', end)
+    window.addEventListener('keydown', key)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+      media.removeEventListener('change', end)
+      window.removeEventListener('keydown', key)
+    }
+  }, [])
+  if (!playing) return null
+  return (
+    <div className="terminal mono">
+      <div className="flex items-center gap-2">
+        <Terminal size={16} />
+        git log --oneline
+        <button className="ml-auto" onClick={() => setPlaying(false)}>
+          Skip intro
+        </button>
+      </div>
+      <ol className="replay">
+        {chapters.map(([roman, title]) => (
+          <li key={roman}>
+            {roman}. {title}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+export function Work() {
+  return (
+    <div className="page work">
+      <h1>Work</h1>
+      <HistoryReplay />
+      <Journal />
     </div>
   )
 }

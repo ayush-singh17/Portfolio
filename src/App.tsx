@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Copy, Mail, Menu, Moon, Sun, X } from 'lucide-react'
-import { email, github, links, studies, studyPath } from './data'
+import { email, links, studies, studyPath } from './data'
 import Home from './Home'
 import { Study, Work } from './Work'
 
@@ -70,14 +70,6 @@ function Header({ path }: { path: string }) {
   }, [open])
   return (
     <header className="wrap flex items-center justify-between" ref={header}>
-      <a className="mark" href="/" aria-label="Ayush Singh home">
-        <svg viewBox="0 0 54 36" width="47" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M0 33 17 3h9l4 30h-8l-.7-6H12l-3 6H0Zm15-12h6l-1-10Zm15 4h12c3 0 4-4 1-4l-5-1c-12-2-8-17 3-17h13l-3 7H40c-3 0-4 4-1 4l5 1c13 2 8 18-3 18H31z"
-          />
-        </svg>
-      </a>
       <button
         ref={trigger}
         aria-controls="navigation"
@@ -99,12 +91,7 @@ function Header({ path }: { path: string }) {
           </a>
         ))}
       </nav>
-      <div className="tools flex gap-4 items-center">
-        <a href={github} className="github flex items-center gap-1">
-          GitHub <ArrowUpRight size={16} />
-        </a>
-        <ThemeSwitch />
-      </div>
+      <ThemeSwitch />
     </header>
   )
 }
@@ -209,8 +196,9 @@ export default function App({ path }: { path: string }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header path={path} />
+      {path !== '/' && <Header path={path} />}
       <main className="wrap" id="main" tabIndex={-1}>
+        {path === '/' && <ThemeSwitch />}
         {project ? (
           <Study project={project} />
         ) : path === '/' ? (
@@ -226,7 +214,13 @@ export default function App({ path }: { path: string }) {
         )}
       </main>
       <footer className="wrap flex flex-wrap items-center justify-between gap-4">
-        <span className="mono">Ayush Singh</span>
+        <nav aria-label="Site" className="flex flex-wrap gap-x-6">
+          {navigation.map(([title, url]) => (
+            <a key={url} href={url}>
+              {title}
+            </a>
+          ))}
+        </nav>
         <div className="flex flex-wrap gap-x-6">
           {links.map(([name, url]) => (
             <a href={url} key={url}>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
 <path fill="#121821" d="M0 0h1200v630H0z"/>
-<g font-family="monospace" fill="#93A9FF"><text x="84" y="220" font-size="32">DEVELOPER PORTFOLIO</text>
+<g font-family="monospace" fill="#93A9FF"><text x="84" y="220" font-size="32">ENGINEERING JOURNAL</text>
 <text x="80" y="350" font-family="sans-serif" font-weight="700" fill="#E8EBF0" font-size="100">Ayush Singh</text>
 <text x="84" y="430" font-size="30">Web · AI · Systems</text></g>
-<g fill="#1A222D" stroke="#93A9FF" stroke-width="5"><path d="m750 394 170-84 170 84-170 84z"/><path d="m750 314 170-84 170 84-170 84z"/><path d="m750 234 170-84 170 84-170 84z"/></g>
+<path stroke="#93A9FF" stroke-width="2" d="M84 480h1032"/>
 </svg>
