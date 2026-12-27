@@ -2,22 +2,15 @@
 
 What a visitor can do, and how `verify.mjs` proves it. Read with `DESIGN.md`; where they differ, this file wins.
 
-## Rules for the builder (Codex)
-- Build Phase 1 only. Ask before starting Phase 2.
-- Write `verify.mjs` with Playwright. Every **Verify** line becomes a check that prints PASS or FAIL with its feature ID.
-- Never invent facts, dates, numbers, links or screenshots. Show a visible `TODO` and list it at the end.
-- A build with any `TODO` is not ready to publish.
+## Current scope
+Redesign Home only, using React, TypeScript, Vite and Tailwind. Keep the other routes working. Use original content and genuine project screenshots. Use GSAP ScrollTrigger and Lenis for the motion described below. No deployment.
 
-## Overrides to DESIGN.md
-- Open, minimal look. Light `--bg` is `#FFFFFF`, light `--surface` is `#F4F5F1`.
-- Several pages, built with Astro as static output for GitHub Pages.
-- Case studies have their own pages. Other repos open in a detail panel.
-- A skippable terminal intro and gentle reveals are allowed. No scroll hijacking.
+Run Playwright against the built pages. Each verification group prints PASS or FAIL with its feature ID. Never invent data, dates or screenshots. An unavailable private history stays undisclosed. An empty repo has no commit dates.
 
 ## Routes
 `/`, `/work/`, `/work/<slug>/` (five), `/about/`, `/contact/`, `404`. Phase 2: `/how-i-built-this/`. Phase 3: `/playground/`.
 
-## Phase 1: launch
+## Home and regression checks
 
 ### F1. Light and dark themes
 The visitor gets their system theme and can switch from any page. The choice persists.
@@ -35,35 +28,34 @@ The visitor gets their system theme and can switch from any page. The choice per
 - If storage is unavailable, the toggle still works for the current page.
 - **Verify:** both system settings on first visit; toggle and reload; every route in both themes; text contrast is AA.
 
-### F2. Header and footer
-Floating pill header with Home, Work, About, Contact and the theme toggle. Footer with email, GitHub, LinkedIn and résumé.
-- **Verify:** every link resolves; menu works by keyboard and Escape closes it; all fits at 360px.
+### F2. Navigation
+Use a corner theme control on Home and plain navigation in the footer. Keep email, GitHub and LinkedIn. Preserve secondary route navigation.
+- **Verify:** keyboard navigation, Escape on the secondary menu, approved destinations, theme placement and 44px controls.
 
 ### F3. Opening
-Name, one sentence on what I do, "See the work" button, "Contact" link and a four-line chapter index.
-- **Verify:** readable without JavaScript; each chapter link lands on `/work/#chapter-N`.
+Name, one sentence and four chapter links. Let the type and whitespace establish the pace.
+- **Verify:** static HTML remains readable without JavaScript. Each link reaches the corresponding Home chapter. No hero, illustration, floating navigation bar or promotional button.
 
-### F4. Terminal intro
-Replays my history as `git log --oneline`, one line per chapter. Under 4 seconds, skippable, once per visit.
-- **Verify:** skip works by click, tap and key; absent with reduced motion; never hides F3.
+### F4. Terminal
+A GSAP timeline runs a brief `git log --oneline` introduction inside the index on first entry to Home. All chapter links remain operable. Keep the existing Work replay separate.
+- **Verify:** skip by click, tap and Escape, natural end under four seconds, once per session and absent with reduced motion.
 
-### F5. Flagship carousel
-Five cards on Home: screenshot or diagram, name, one line, status. No autoplay.
-- **Verify:** five cards open the right pages; works by swipe, buttons and keyboard.
+### F5. Real project captures
+Show large inline screenshots, with intrinsic dimensions, descriptive alternatives, captions and source information. Projects without a safe capture keep their text and architecture.
+- **Verify:** images decode, use local assets, retain aspect ratio and fit the page at both widths. No carousel, illustration or project pager.
 
-### F6. Story timeline (`/work/`)
-Four chapters ordered by first commit, with every repo in DESIGN.md section 7. Desktop: date rail, reading column, margin notes. Mobile: one column, dates above.
-- The three Little Lemon backend repos share one row with three links.
-- **Verify:** every `projects.json` entry appears exactly once; no horizontal scroll at 360px.
+### F6. Story timeline
+All four chapters and every project from DESIGN.md section 7 flow down Home. Use a 160px desktop rail, a reading column up to 68ch and aligned margin notes. Group the three Little Lemon backends with individual links. Retain the compact Work index.
+- **Verify:** each project once per index, chronological placement, sticky chapter headings, mobile stacking, normal scroll access and no overflow at 360px.
 
 ### F7. Case studies
-Order: JournalFinder, PMinds, anime assistant, Provenance Engine, Movie Booking. Each has: problem, what I built, my role, architecture diagram, one hard decision, evidence with its conditions, limits and what I'd change, repo link, next project.
+Home shows the seven parts in DESIGN.md in chapter order with roles in the margin. The existing standalone sequence is JournalFinder, PMinds, anime assistant, Provenance Engine, Movie Booking. Each has: problem, what I built, my role, architecture diagram, one hard decision, evidence with its conditions, limits and what I'd change, repo link, next project.
 - Provenance Engine says "Private repository", with no link or dead button.
 - **Verify:** all blocks present and in order; diagrams readable at 360px.
 
 ### F8. Repo detail panel
 For repos without a case study. Side panel on desktop, full screen on mobile. Shows summary, stack, first and last commit, main folders and GitHub link.
-- URL becomes `/work/#repo-<slug>`. Back and Escape close it.
+- URL becomes `/#repo-<slug>` or `/work/#repo-<slug>`. Back and Escape close it.
 - Focus moves in, stays in, and returns on close.
 - **Verify:** open by click and by direct URL; both ways of closing; focus behavior.
 
@@ -84,13 +76,13 @@ One `projects.json`: `slug, name, chapter, summary, stack, threads, firstCommit,
 - No private code, personal data or keys in the site or its repo.
 - **Verify:** required fields present; private entries have `repoUrl: null`.
 
-## Phase 2
-- **F13. Trace a thread:** React, Django, APIs, databases, AI/ML, security. One cobalt line through matching projects, others fade but stay readable, with a count. Selecting again clears. About 400ms, instant with reduced motion.
-  - **Verify:** matches and count equal the data; works by click, tap, Enter and Space.
-- **F14. How I built this:** dated build log with failures and screenshots. Start logging on day one.
+### F13. Trace a thread
+React, Django, APIs, databases, AI/ML and security select a single thread. Draw the line between the outer matching nodes and mute unrelated projects. Count each repo separately. Select again to clear.
+- **Verify:** mouse, touch, Enter and Space, exact data-derived counts, geometry, dimming, reset and reduced motion.
 
-## Phase 3
-Project reel (muted, pausable), anime avatar guide (dismissible, never covers content), playground demos (no API keys in the browser).
+### F14. Scroll choreography
+Use Lenis with GSAP ScrollTrigger on Home. Reveal projects and screenshots as the reader reaches them. Keep each chapter heading in view until the next chapter takes over. Draw the commit line with scroll progress.
+- **Verify:** real scrolling advances the rail, reveals project content and keeps the current heading in view. Check same-page anchors, line restoration after filtering and live reduced-motion changes. With reduced motion disable smoothing, intro and reveal animations, display all content and the full line, and preserve both themes.
 
-## Done means
-All Phase 1 checks PASS, no `TODO` left, and desktop and mobile screenshots in both themes reviewed by me.
+## Review
+Run the build, type check, lint and browser checks. Capture Home in both themes at desktop and 360px. Supply a local screen recording for human review. Do not deploy. The build log, reel, avatar and playground are outside this iteration.

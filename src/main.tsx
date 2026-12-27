@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
+import './home.css'
 import App from './App'
 import { pages } from './data'
 

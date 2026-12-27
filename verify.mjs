@@ -164,6 +164,31 @@ async function test(browser, baseURL, mobile, theme) {
   try {
     await check('F1', 'system default and pre-paint theme', async () => {
       await page.addInitScript(() => {
+        window.reveals = new Set()
+        new MutationObserver((records) => {
+          for (const { target } of records) {
+            if (target.nodeType !== 1) continue
+            if (
+              target.matches('.command code') &&
+              target.textContent.length > 0 &&
+              target.textContent.length < 17 &&
+              document.querySelector('.chapter-index li:last-child')?.style.opacity === '0'
+            )
+              window.typed = true
+            if (
+              target.matches('.project-shot,.reading') &&
+              target.style.opacity &&
+              Number(target.style.opacity) < 1 &&
+              target.style.transform.includes('translate')
+            )
+              window.reveals.add(target.className)
+          }
+        }).observe(document, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style'],
+        })
         requestAnimationFrame(() => {
           window.paintTheme = document.documentElement.dataset.theme
         })
@@ -173,6 +198,48 @@ async function test(browser, baseURL, mobile, theme) {
       await page.waitForFunction(() => window.paintTheme)
       assert.equal(await page.evaluate(() => window.paintTheme), theme)
     })
+    await check(
+      'F4',
+      'Home terminal types, skips by pointer and Escape, and ends once per session',
+      async () => {
+        const command = page.locator('.command code')
+        const ready = async () => {
+          await skip.waitFor({ state: 'hidden', timeout: 3950 })
+          assert.equal(await command.textContent(), 'git log --oneline')
+          assert(
+            await page
+              .locator('.chapter-index li')
+              .evaluateAll(
+                (rows) => rows.length === 4 && rows.every((el) => getComputedStyle(el).opacity === '1'),
+              ),
+          )
+        }
+        await skip.waitFor()
+        await use(skip)
+        await ready()
+        await page.reload()
+        await page.locator('html.lenis').waitFor()
+        await ready()
+        for (const mode of ['escape', 'play']) {
+          await page.evaluate(() => sessionStorage.removeItem('home-intro'))
+          await go('/')
+          await skip.waitFor()
+          if (mode === 'escape') await press('Escape')
+          else await page.waitForFunction(() => window.typed)
+          await ready()
+        }
+        await page.evaluate(() => sessionStorage.removeItem('home-intro'))
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await go('/')
+        await ready()
+        assert.equal(await page.locator('html.lenis').count(), 0)
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('home-intro')), null)
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+        await skip.waitFor()
+        await press('Escape')
+        await ready()
+      },
+    )
     await check('F4', 'opening stays visible, skip by pointer and once per visit', async () => {
       await go('/work/')
       await skip.waitFor()
@@ -186,12 +253,12 @@ async function test(browser, baseURL, mobile, theme) {
       assert.equal(await skip.count(), 0)
     })
     await check('F4', 'keyboard skip, timed replay and reduced motion', async () => {
-      await page.evaluate(() => sessionStorage.clear())
+      await page.evaluate(() => sessionStorage.removeItem('intro'))
       await go('/work/')
       await skip.waitFor()
       await press('Escape')
       await skip.waitFor({ state: 'detached' })
-      await page.evaluate(() => sessionStorage.clear())
+      await page.evaluate(() => sessionStorage.removeItem('intro'))
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await go('/work/')
       assert.equal(await skip.count(), 0)
@@ -249,7 +316,7 @@ async function test(browser, baseURL, mobile, theme) {
       assert.equal(
         await page
           .locator(
-            'header, .menu, .mark, .hero, .drawing, .primary, .opening svg, .opening button, main img, main canvas, main picture, main svg:not(.lucide)',
+            'header, .menu, .mark, .hero, .drawing, .primary, .opening svg, .opening button:not(.command button), main img:not(.project-shot img), main canvas, main picture, main svg:not(.lucide)',
           )
           .count(),
         0,
@@ -258,15 +325,17 @@ async function test(browser, baseURL, mobile, theme) {
       const title = await opening.locator('h1').boundingBox()
       const corner = await toggle.boundingBox()
       const wrap = await page.locator('main').boundingBox()
+      assert(title.height < (mobile ? 58 : 105))
       assert(title.y < 70 && corner.y <= 64 && corner.x + corner.width >= wrap.x + wrap.width - 10)
-      assert((await opening.boundingBox()).height < 400)
+      assert((await opening.boundingBox()).height < (mobile ? 475 : 525))
+      assert((await page.locator('.chapter-heading').first().boundingBox()).y < (mobile ? 650 : 700))
       assert.equal(await opening.locator('.chapter-index li').count(), 4)
       const typeScale = await page.evaluate(() =>
         ['.opening h1', '.chapter h2', '.entry h3', '.entry p', '.rail'].map((selector) =>
           parseFloat(getComputedStyle(document.querySelector(selector)).fontSize),
         ),
       )
-      assert.deepEqual(typeScale, mobile ? [40, 32, 24, 17, 13] : [64, 44, 28, 18, 13])
+      assert.deepEqual(typeScale, mobile ? [52, 32, 26, 17, 13] : [96, 52, 36, 19, 13])
       const indexRows = await page
         .locator('.chapter-index a')
         .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))
@@ -325,6 +394,46 @@ async function test(browser, baseURL, mobile, theme) {
         assert(Math.abs(box.y) <= 20)
       }
     })
+    await check(
+      'F5',
+      'local, wide project captures with source links and original dimensions',
+      async () => {
+        await go('/')
+        const captures = data.filter((p) => p.screenshots.length)
+        assert.deepEqual([...new Set(captures.map((p) => p.chapter))], [1, 2, 3, 4])
+        assert.equal(await page.locator('main img').count(), captures.flatMap((p) => p.screenshots).length)
+        for (const p of captures) {
+          const row = page.locator('.entry').filter({ has: page.locator('#open-' + p.slug) })
+          for (const shot of p.screenshots) {
+            assert(shot.source.startsWith(p.repoUrl + '/tree/'))
+            assert.match(shot.source, /\/tree\/[a-f0-9]{40}$/)
+            assert.match(shot.src, /^\/shots\/[a-z-]+\.(jpg|png)$/)
+            const image = row.locator('img[src="' + shot.src + '"]')
+            const caption = image.locator('..').locator('figcaption')
+            assert.equal(await caption.locator('a').getAttribute('href'), shot.source)
+            assert((await caption.innerText()).includes(shot.caption))
+            assert(shot.alt.length > 30 && (await image.getAttribute('alt')) === shot.alt)
+            assert.deepEqual(
+              await image.evaluate(async (el) => {
+                await el.decode()
+                return [
+                  el.naturalWidth,
+                  el.naturalHeight,
+                  Number(el.getAttribute('width')),
+                  Number(el.getAttribute('height')),
+                ]
+              }),
+              [shot.width, shot.height, shot.width, shot.height],
+            )
+            const box = await image.boundingBox()
+            assert(
+              box.width >= (mobile ? 288 : 920) &&
+                Math.abs(box.height - (box.width * shot.height) / shot.width) < 1,
+            )
+          }
+        }
+      },
+    )
     await check('F5', 'no carousel, hero, illustration or project pager', async () => {
       await go('/')
       assert.equal(
@@ -390,7 +499,7 @@ async function test(browser, baseURL, mobile, theme) {
             errors.push('thin timeline rule')
           const probe = document.createElement('span')
           probe.style.cssText = 'position:absolute;width:68ch'
-          document.body.append(probe)
+          document.querySelector('.journal-home').append(probe)
           const max = probe.getBoundingClientRect().width
           probe.remove()
           const margin = document.querySelector('.entry .notes').getBoundingClientRect().x
@@ -456,7 +565,14 @@ async function test(browser, baseURL, mobile, theme) {
                 errors.push('three columns')
             }
             if (row.querySelector('p') && rect('p').width > max + 1) errors.push('68ch')
-            if (row.classList.contains('milestone') && box.height > (mobile ? 435 : 250))
+            if (
+              row.classList.contains('milestone') &&
+              box.height -
+                (row.querySelector('.project-shot')
+                  ? rect('.project-shot').height + (mobile ? 24 : 36)
+                  : 0) >
+                (mobile ? 435 : 250)
+            )
               errors.push('compact milestone ' + row.querySelector('h3').textContent)
           }
           return errors
@@ -469,10 +585,64 @@ async function test(browser, baseURL, mobile, theme) {
       assert.equal(await page.evaluate(() => window.scrollY), 0)
       await page.mouse.move(120, 350)
       await page.mouse.wheel(0, 320)
-      await page.waitForFunction(() => Math.abs(window.scrollY - 320) <= 1)
+      await page.waitForFunction(
+        () => window.scrollY === 320 && !document.documentElement.classList.contains('lenis-scrolling'),
+      )
       await page.mouse.wheel(0, -320)
-      await page.waitForFunction(() => window.scrollY === 0)
+      await page.waitForFunction(
+        () => window.scrollY === 0 && !document.documentElement.classList.contains('lenis-scrolling'),
+      )
     })
+    await check(
+      'F14',
+      'wheel scroll draws the rail, reveals images and hands sticky titles to the next chapter',
+      async () => {
+        await page.locator('html.lenis').waitFor()
+        const rail = page.locator('.commit-line')
+        const progress = () =>
+          rail.evaluate(
+            (el) => el.getBoundingClientRect().height / el.parentElement.getBoundingClientRect().height,
+          )
+        const initial = await progress()
+        assert(initial < 0.05)
+        await page.mouse.wheel(0, 1000)
+        await page.waitForFunction(
+          () => scrollY === 1000 && !document.documentElement.classList.contains('lenis-scrolling'),
+        )
+        assert((await progress()) > initial)
+        await page.waitForFunction(
+          () => window.reveals.has('project-shot') && window.reveals.has('reading'),
+        )
+        for (let i = 1; i <= 4; i++) {
+          const section = page.locator('#chapter-' + i)
+          await section.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top + 350))
+          const heading = section.locator('.chapter-heading.stuck')
+          await heading.waitFor()
+          assert(Math.abs((await heading.boundingBox()).y) < 1)
+          assert.equal(await page.locator('.chapter-heading.stuck').count(), 1)
+        }
+        assert((await progress()) > 0.5)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.locator('html.lenis').waitFor({ state: 'detached' })
+        assert.equal(await progress(), 1)
+        assert(
+          await page
+            .locator('.reading,.project-shot,.case-text section,.chapter-index li')
+            .evaluateAll((els) =>
+              els.every(
+                (el) => getComputedStyle(el).opacity === '1' && getComputedStyle(el).transform === 'none',
+              ),
+            ),
+        )
+        await checkTheme(page, theme)
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+        await page.locator('html.lenis').waitFor()
+        await page.evaluate(() => scrollTo(0, 0))
+        await page.waitForFunction(
+          () => document.querySelector('.commit-line').getBoundingClientRect().height < 100,
+        )
+      },
+    )
     await check('F7', 'all seven parts of each inline case study, in order', async () => {
       for (const p of cases) {
         const row = page
@@ -528,6 +698,11 @@ async function test(browser, baseURL, mobile, theme) {
         const count = page.locator('.thread-bar output')
         const assertCleared = async () => {
           assert.equal(await line.count(), 0)
+          assert(
+            await page
+              .locator('.commit-line')
+              .evaluate((el) => getComputedStyle(el).visibility === 'visible'),
+          )
           assert.equal(await count.innerText(), data.length + ' projects')
           assert.equal(
             await page.locator('[data-state]:not([data-state=idle]),[aria-pressed=true]').count(),
@@ -536,9 +711,17 @@ async function test(browser, baseURL, mobile, theme) {
         }
         await assertCleared()
         for (const t of threads) {
+          const previousHeight = await page
+            .locator('.commit-line')
+            .evaluate((el) => el.getBoundingClientRect().height)
           await use(button(t))
           await line.waitFor()
           assert.equal(await line.evaluate((e) => getComputedStyle(e).animationDuration), '0.4s')
+          assert(
+            await page
+              .locator('.commit-line')
+              .evaluate((el) => getComputedStyle(el).visibility === 'hidden'),
+          )
           await line.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
           const expected = data.filter((p) => p.threads.includes(t)).map((p) => p.slug)
           assert.equal(await count.innerText(), t + ': ' + expected.length + ' projects')
@@ -606,6 +789,10 @@ async function test(browser, baseURL, mobile, theme) {
           }
           await use(button(t))
           await assertCleared()
+          const restored = await page
+            .locator('.commit-line')
+            .evaluate((el) => el.getBoundingClientRect().height)
+          assert(Math.abs(restored - previousHeight) < 1)
         }
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await button('React').focus()
@@ -823,7 +1010,11 @@ async function test(browser, baseURL, mobile, theme) {
         for (const href of await hrefs(page.locator('a'))) {
           const url = new URL(href, page.url())
           if (url.origin !== baseURL)
-            assert(contact.includes(href) || data.some((p) => p.repoUrl === href), href)
+            assert(
+              contact.includes(href) ||
+                data.some((p) => p.repoUrl === href || p.screenshots.some((shot) => shot.source === href)),
+              href,
+            )
           else await access(fileFor(url.pathname))
         }
         await press('Tab')
@@ -847,6 +1038,8 @@ async function test(browser, baseURL, mobile, theme) {
     await check('F11', 'no application console errors or page exceptions', async () => {
       await go('/')
       await page.mouse.move(0, 0)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.locator('html.lenis').waitFor({ state: 'detached' })
       await page.screenshot({ path: 'check-' + label + '.png', fullPage: true, animations: 'disabled' })
       assert.deepEqual(errors, [])
     })

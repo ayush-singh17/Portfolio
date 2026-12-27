@@ -1,0 +1,224 @@
+@media (min-width: 1081px) {
+  main:has(.journal-home),
+  body:has(.journal-home) footer.wrap {
+    width: min(1200px, calc(100% - 112px));
+  }
+}
+.journal-home {
+  font-size: clamp(17px, 1.5vw, 19px);
+}
+.opening h1 {
+  font-size: clamp(52px, 7.5vw, 96px);
+  letter-spacing: -0.018em;
+}
+.opening p {
+  font-size: clamp(17px, 1.8vw, 24px);
+  color: var(--muted);
+}
+.opening {
+  padding-bottom: 40px;
+}
+.chapter-index {
+  margin-top: 44px;
+}
+.command {
+  min-height: 44px;
+  line-height: 44px;
+  white-space: nowrap;
+  color: var(--accent);
+}
+.command code {
+  font: inherit;
+}
+.command button {
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.command button:not([hidden]) {
+  display: block;
+}
+.command:has(button:not([hidden])) code::after {
+  content: '';
+  background-color: currentColor;
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+.chapter-index .index-title {
+  font-size: clamp(17px, 1.6vw, 21px);
+}
+.chapter-index a {
+  min-height: 48px;
+}
+.journal-home .thread-bar {
+  min-height: 76px;
+}
+.commit-line {
+  position: absolute;
+  pointer-events: none;
+  background: var(--accent);
+  left: var(--axis);
+  width: 2px;
+  inset-block: 0;
+  transform-origin: top;
+  z-index: -1;
+}
+.timeline:has(.thread-line) .commit-line {
+  visibility: hidden;
+}
+.journal-home .chapter-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 24px 0;
+  background: linear-gradient(
+    to right,
+    var(--bg) calc(var(--axis) - 2px),
+    transparent calc(var(--axis) - 2px) calc(var(--axis) + 4px),
+    var(--bg) calc(var(--axis) + 4px)
+  );
+}
+.journal-home .chapter-heading.stuck::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  left: calc(var(--rail-width) + var(--gap));
+  height: 1px;
+  background-color: var(--line);
+}
+.journal-home .chapter-heading h2 {
+  font-size: clamp(32px, 4vw, 52px);
+  letter-spacing: -0.008em;
+}
+.journal-home .chapter {
+  margin-top: 84px;
+}
+.journal-home .chapter:first-of-type {
+  margin-top: 36px;
+}
+.journal-home .entry {
+  padding-block: 32px;
+}
+.journal-home .entry h3 {
+  font-size: clamp(26px, 2.8vw, 36px);
+  letter-spacing: 0em;
+}
+.journal-home .entry .reading {
+  display: block;
+}
+.journal-home .reading p {
+  margin-top: 8px;
+}
+.journal-home .entry a {
+  scroll-margin-top: 200px;
+}
+.journal-home .case-text {
+  grid-column: 2;
+  min-width: 0;
+}
+.journal-home .case-text section {
+  margin-top: 40px;
+}
+.journal-home .case-text h4 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.journal-home .entry.case {
+  padding-block: 48px 72px;
+}
+.entry[data-state='dim'] .case-text {
+  color: var(--muted);
+}
+.entry[data-state='dim'] img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.project-shot {
+  grid-column: 2/-1;
+  margin-top: 36px;
+  min-width: 0;
+}
+.project-shot img {
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.project-shot figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.project-shot a {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.project-shot svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 880px) {
+  .opening h1 {
+    padding-right: 38px;
+    letter-spacing: -0.032em;
+  }
+  .opening {
+    padding-bottom: 24px;
+  }
+  .chapter-index {
+    margin-top: 20px;
+  }
+  .command {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .command button {
+    margin-left: auto;
+  }
+  .journal-home .chapter {
+    margin-top: 48px;
+  }
+  .journal-home .chapter:first-of-type {
+    margin-top: 16px;
+  }
+  .journal-home .chapter-heading {
+    grid-template-columns: 1fr auto;
+    padding: 16px 0;
+    background: var(--bg);
+  }
+  .journal-home .chapter-heading.stuck::after {
+    left: 0;
+  }
+  .journal-home .chapter-heading h2 {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .journal-home .entry {
+    padding-block: 24px;
+  }
+  .journal-home .entry.case {
+    padding-block: 32px 48px;
+  }
+  .journal-home .case-text section {
+    margin-top: 28px;
+  }
+  .journal-home .case-text h4 {
+    font-size: 21px;
+  }
+  .project-shot {
+    grid-column: 1;
+    margin-top: 24px;
+    order: 2;
+  }
+  .project-shot figcaption {
+    gap: 8px;
+  }
+}

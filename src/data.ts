@@ -26,7 +26,14 @@ export interface Project {
   status: string
   teamRole: string | null
   flagship: boolean
-  screenshots: string[]
+  screenshots: {
+    src: string
+    width: number
+    height: number
+    alt: string
+    caption: string
+    source: string
+  }[]
   study?: Study
   group?: string
 }

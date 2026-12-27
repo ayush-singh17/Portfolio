@@ -227,9 +227,8 @@ function Row({ items, open, expanded, thread }: RowProps) {
         {p.group ? (
           <div className="group-links flex flex-wrap gap-x-4">{items.map(link)}</div>
         ) : (
-          !study && <p>{p.summary}</p>
+          <p>{p.summary}</p>
         )}
-        {study && <CaseText project={study} />}
       </div>
       <aside className="notes mono">
         {p.flagship && <div className="case-tag">Case study</div>}
@@ -244,6 +243,19 @@ function Row({ items, open, expanded, thread }: RowProps) {
           </div>
         )}
       </aside>
+      {expanded &&
+        p.screenshots.map((shot) => (
+          <figure key={shot.src} className="project-shot">
+            <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} />
+            <figcaption className="mono">
+              {shot.caption}
+              <a href={shot.source}>
+                Source <ArrowUpRight aria-hidden="true" />
+              </a>
+            </figcaption>
+          </figure>
+        ))}
+      {study && <CaseText project={study} />}
     </article>
   )
 }
@@ -295,6 +307,7 @@ export function Journal({ expanded = false }: { expanded?: boolean }) {
     <>
       <ThreadBar thread={thread} select={select} />
       <div className="timeline">
+        {expanded && <div className="commit-line" aria-hidden="true" />}
         {thread && <ThreadLine key={thread} />}
         {timeline.map(({ roman, title, period, rows }, i) => (
           <section key={roman} id={'chapter-' + (i + 1)} className="chapter" tabIndex={-1}>

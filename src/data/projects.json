@@ -23,7 +23,16 @@
     "status": "Public",
     "teamRole": null,
     "flagship": false,
-    "screenshots": []
+    "screenshots": [
+      {
+        "src": "/shots/lemon.jpg",
+        "width": 1300,
+        "height": 790,
+        "alt": "Little Lemon restaurant homepage with a reservation button and three weekly specials.",
+        "caption": "Little Lemon · From the menu to a table reservation.",
+        "source": "https://github.com/ayush-singh17/Little-Lemon-Project/tree/f6b899298193908fd341aee7a2a22eedd3529953"
+      }
+    ]
   },
   {
     "slug": "notes-app",
@@ -124,7 +133,16 @@
     "status": "Public",
     "teamRole": "I collaborated with a peer on the ER model and database schema. I built the full stack, from React 19 and Flask to MySQL locking, Docker, Nginx and Locust load tests.",
     "flagship": true,
-    "screenshots": [],
+    "screenshots": [
+      {
+        "src": "/shots/movie.jpg",
+        "width": 1100,
+        "height": 530,
+        "alt": "Movie Ticket Booking shows the time, screen and available seats for Inception.",
+        "caption": "Choosing a screening with the repository’s sample data.",
+        "source": "https://github.com/ayush-singh17/movie_booking_system/tree/12ad4fee875d4f1c5b29cc3a4c256c5027433978"
+      }
+    ],
     "study": {
       "order": 5,
       "role": "I collaborated with a peer on the ER model and database schema. I built the full stack, from React 19 and Flask to MySQL locking, Docker, Nginx and Locust load tests.",
@@ -348,7 +366,16 @@
     "status": "Public",
     "teamRole": null,
     "flagship": true,
-    "screenshots": [],
+    "screenshots": [
+      {
+        "src": "/shots/pminds.png",
+        "width": 3024,
+        "height": 1654,
+        "alt": "A PMinds map connects two ideas about sleep, music and memory with an explanation.",
+        "caption": "PMinds · Why two notes about memory belong together.",
+        "source": "https://github.com/ayush-singh17/Pminds/tree/329b312193f7436990dbf7ea3b93e9197b996f74"
+      }
+    ],
     "study": {
       "order": 2,
       "role": "Solo project. I worked on the notes API, its caching strategy and the graph that displays connections.",
@@ -468,7 +495,16 @@
     "status": "Public",
     "teamRole": null,
     "flagship": false,
-    "screenshots": []
+    "screenshots": [
+      {
+        "src": "/shots/gullak.jpg",
+        "width": 1300,
+        "height": 790,
+        "alt": "Gullak login form beside a savings jar labelled Every rupee, in its jar.",
+        "caption": "Gullak · The savings jar starts here, at sign-in.",
+        "source": "https://github.com/ayush-singh17/gullak/tree/ba16a043fd059b1c9d5df7d4f24a838d3b581797"
+      }
+    ]
   },
   {
     "slug": "codex",
@@ -660,7 +696,16 @@
     "status": "Public",
     "teamRole": "I implemented the controller in C and tested it on LPC1768 hardware.",
     "flagship": false,
-    "screenshots": []
+    "screenshots": [
+      {
+        "src": "/shots/digital-speedometer-hardware.jpg",
+        "width": 1958,
+        "height": 1101,
+        "alt": "The development board wired to the speed sensor and display on the lab bench.",
+        "caption": "Digital speedometer · The board I tested my C code on.",
+        "source": "https://github.com/ayush-singh17/Digital-Speedometer/tree/3bd03a4f7c10c096f3e1058fc16d4881fda083e6"
+      }
+    ]
   },
   {
     "slug": "provenance-engine",
