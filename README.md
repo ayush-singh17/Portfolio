@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# Ayush Singh — portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A static React, TypeScript, Vite and Tailwind site. The build generates HTML for Home, Work, five case studies, About, Contact and the 404 page. React hydrates the generated markup for theme switching, the chapter replay, carousel, repository dialogs and clipboard support.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node 24 and npm. Run `npm ci` and `npm run dev`. Use a new branch for each edit.
 
-## React Compiler
+## Check a production build
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npx playwright install chromium
+npm run build
+npx tsc --noEmit
+npm run lint
+node verify.mjs
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+To use an existing Chromium binary, set `CHROMIUM_PATH` to its absolute path. The verifier starts a loopback server for `dist/` on an available port, runs Playwright and axe-core, and closes the server. It prints feature IDs and exits with a failure code on a failed check. It checks external link destinations against the approved public URLs without requiring third-party services to accept automated requests.
+
+The four full-page screenshots are written to the repo root as `check-desktop-light.png`, `check-desktop-dark.png`, `check-mobile-light.png` and `check-mobile-dark.png`. They are ignored by Git. Review them before publishing.
+
+## Content
+
+Edit `src/data/projects.json` to change projects. Keep entries in first-commit order within their chapters. Projects without a public date follow the dated entries. The three related restaurant backends share a group label. A flagship entry includes an ordered study with its role, evidence and architecture steps. Use a null URL for private projects. Only include public material approved for publication.
+
+The empty codex repository has no commit dates. Provenance Engine uses only the public design brief. For JournalFinder and the grouped backends, the links point to individual reviewed files. The contact section omits the résumé at the owner’s request.
+
+## Hosting
+
+Serve `dist/` at the site root with directory indexes and `404.html` as the error document. The site uses root-relative URLs. No API, credentials or deployment workflow are needed. Phase 2 and Phase 3 remain outside this build.

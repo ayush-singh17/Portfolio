@@ -2,12 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolio</title>
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Ayush Singh · Developer portfolio</title>
+    <script>
+      ;(() => {
+        let preference
+        try {
+          preference = localStorage.getItem('theme')
+        } catch {}
+        const dark =
+          preference === 'dark' ||
+          (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#121821' : '#FFFFFF'
+      })()
+    </script>
+    <noscript
+      ><style>
+        button,
+        .carousel-controls {
+          display: none !important;
+        }
+      </style></noscript
+    >
   </head>
   <body>
     <div id="root"></div>
+    <noscript>JavaScript is off. Read the journal and case studies using the navigation links.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,705 @@
+[
+  {
+    "slug": "little-lemon-project",
+    "name": "Little Lemon",
+    "chapter": 1,
+    "summary": "A restaurant site with a menu and a table reservation form.",
+    "stack": [
+      "React",
+      "JavaScript",
+      "Chakra UI"
+    ],
+    "threads": [
+      "React"
+    ],
+    "firstCommit": "2025-07-06",
+    "lastCommit": "2025-07-15",
+    "mainFolders": [
+      "src",
+      "public"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Little-Lemon-Project",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "notes-app",
+    "name": "Notes App",
+    "chapter": 1,
+    "summary": "Create, pin and search notes in the browser.",
+    "stack": [
+      "React",
+      "Chakra UI",
+      "React Router"
+    ],
+    "threads": [
+      "React"
+    ],
+    "firstCommit": "2025-07-24",
+    "lastCommit": "2025-08-22",
+    "mainFolders": [
+      "src",
+      "public"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Notes-App",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "article-summary",
+    "name": "Article Summary Chatbot",
+    "chapter": 1,
+    "summary": "A comparison of article summaries written with and without prompt examples.",
+    "stack": [
+      "Python",
+      "Prompt engineering"
+    ],
+    "threads": [
+      "AI/ML",
+      "APIs"
+    ],
+    "firstCommit": "2025-08-12",
+    "lastCommit": "2025-08-13",
+    "mainFolders": [],
+    "repoUrl": "https://github.com/ayush-singh17/Prompt-Engineering-Article-Summary-Chatbot",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "resume-builder",
+    "name": "Résumé Builder",
+    "chapter": 1,
+    "summary": "A prompt that guides a conversation about experience and turns the answers into a résumé.",
+    "stack": [
+      "Prompt engineering",
+      "Markdown"
+    ],
+    "threads": [
+      "AI/ML"
+    ],
+    "firstCommit": "2025-08-14",
+    "lastCommit": "2026-04-01",
+    "mainFolders": [],
+    "repoUrl": "https://github.com/ayush-singh17/Prompt-Engineering-Chatbot-Resume-Builder-",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "movie-booking",
+    "name": "Movie Booking",
+    "chapter": 2,
+    "summary": "A cinema booking system that handles competing requests for the same seat.",
+    "stack": [
+      "React",
+      "Flask",
+      "MySQL",
+      "Docker",
+      "Locust"
+    ],
+    "threads": [
+      "React",
+      "APIs",
+      "databases"
+    ],
+    "firstCommit": "2026-03-24",
+    "lastCommit": "2026-07-06",
+    "mainFolders": [
+      "frontend",
+      "backend"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/movie_booking_system",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": "I collaborated with a peer on the ER model and database schema. I built the full stack, from React 19 and Flask to MySQL locking, Docker, Nginx and Locust load tests.",
+    "flagship": true,
+    "screenshots": [],
+    "study": {
+      "order": 5,
+      "role": "I collaborated with a peer on the ER model and database schema. I built the full stack, from React 19 and Flask to MySQL locking, Docker, Nginx and Locust load tests.",
+      "problem": "Two customers can see the same seat as available before either confirms. The second request needs a clear answer when the first succeeds.",
+      "built": "I connected a React seat picker to a Flask API. The booking transaction checks availability under a lock, with a unique show and seat pair in MySQL.",
+      "architecture": [
+        "React seat picker",
+        "Flask booking API",
+        "MySQL row lock",
+        "Booking or conflict"
+      ],
+      "decision": "I chose a locking read with SELECT FOR UPDATE. Requests competing for a seat can wait on each other, but they cannot both reserve it.",
+      "evidence": "The repository reports 14,497 requests in a 60-second Locust run, ramping to 500 users at 50 per second. It records 1,680 HTTP 409 conflicts and one other error. The script mixes browsing with bookings for a single show.",
+      "limits": "That workload concentrates demand on one show. I’d compare it with traffic spread across shows and measure waiting time for the most popular seats."
+    }
+  },
+  {
+    "slug": "hotel-management",
+    "name": "Hotel Management System",
+    "chapter": 2,
+    "summary": "A desktop app for room inventory, checkouts and tariff calculations.",
+    "stack": [
+      "Java",
+      "JavaFX",
+      "Maven"
+    ],
+    "threads": [],
+    "firstCommit": "2026-04-07",
+    "lastCommit": "2026-12-14",
+    "mainFolders": [
+      "src"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Hotel_Management_system",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "ayush-singh17",
+    "name": "GitHub Profile",
+    "chapter": 2,
+    "summary": "A profile README collecting my technical interests and current work.",
+    "stack": [
+      "Markdown",
+      "HTML"
+    ],
+    "threads": [],
+    "firstCommit": "2026-04-20",
+    "lastCommit": "2026-04-20",
+    "mainFolders": [],
+    "repoUrl": "https://github.com/ayush-singh17/ayush-singh17",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "littlelemon-api",
+    "name": "LittleLemonAPI",
+    "chapter": 2,
+    "summary": "A restaurant API for carts, orders and delivery assignments.",
+    "stack": [
+      "Django",
+      "Django REST Framework",
+      "SQLite"
+    ],
+    "threads": [
+      "Django",
+      "APIs",
+      "databases"
+    ],
+    "firstCommit": "2026-06-19",
+    "lastCommit": "2026-06-19",
+    "mainFolders": [
+      "LittleLemomAPI",
+      "LittleLemonAPI"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/LittleLemonAPI/blob/main/LittleLemonAPI/views.py",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": [],
+    "group": "Little Lemon backends"
+  },
+  {
+    "slug": "littlelemon-project",
+    "name": "LittleLemon_Project",
+    "chapter": 2,
+    "summary": "Django views for menus, reservations and booking lists.",
+    "stack": [
+      "Django",
+      "Python"
+    ],
+    "threads": [
+      "Django",
+      "databases"
+    ],
+    "firstCommit": "2026-06-22",
+    "lastCommit": "2026-06-22",
+    "mainFolders": [
+      "littlelemon",
+      "restaurant"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/LittleLemon_Project/blob/main/restaurant/views.py",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": [],
+    "group": "Little Lemon backends"
+  },
+  {
+    "slug": "littlelemon",
+    "name": "LittleLemon",
+    "chapter": 2,
+    "summary": "Menu and table booking endpoints with tests for the restaurant views.",
+    "stack": [
+      "Django",
+      "Django REST Framework"
+    ],
+    "threads": [
+      "Django",
+      "APIs"
+    ],
+    "firstCommit": "2026-06-23",
+    "lastCommit": "2026-06-23",
+    "mainFolders": [
+      "littlelemon"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/LittleLemon/blob/main/littlelemon/restaurant/views.py",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": [],
+    "group": "Little Lemon backends"
+  },
+  {
+    "slug": "journalfinder",
+    "name": "JournalFinder",
+    "chapter": 3,
+    "summary": "Find journals for a research paper by matching its abstract to journal profiles.",
+    "stack": [
+      "Python",
+      "Django",
+      "FastAPI",
+      "React",
+      "BM25",
+      "SPECTER2"
+    ],
+    "threads": [
+      "React",
+      "Django",
+      "APIs",
+      "AI/ML",
+      "databases"
+    ],
+    "firstCommit": "2026-05-29",
+    "lastCommit": "2026-10-18",
+    "mainFolders": [
+      "backend",
+      "frontend",
+      "ml_service",
+      "utils"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/multi_domain_recommendation_system/blob/main/eval_results_allenai_specter2_base.csv",
+    "visibility": "public",
+    "status": "In progress",
+    "teamRole": null,
+    "flagship": true,
+    "screenshots": [],
+    "study": {
+      "order": 1,
+      "role": "I built the system and evaluation benchmarks as a faculty-mentored research project, advised by Jimcy at MIT Manipal.",
+      "problem": "A researcher with a finished abstract still has to narrow thousands of journals down to a few plausible venues. A title alone gives little indication of what a journal publishes.",
+      "built": "I indexed journal profiles, used BM25 to find candidates and reranked them with SPECTER2. The interface groups the results into three submission strategies.",
+      "architecture": [
+        "React abstract form",
+        "Django API",
+        "FastAPI ranker",
+        "Journal shortlist"
+      ],
+      "decision": "I added topics, keywords and recent paper titles to each profile. That gives the model more context, but makes the index more expensive to refresh and risks leaking the answer into an evaluation.",
+      "evidence": "On the SPECTER2 base pilot, recall at five rose from 50.8% to 76.7% with enriched profiles and titles. The evaluation used an 80/20 paper split across roughly 200 journals. Each held-out abstract had to retrieve its publishing journal.",
+      "limits": "Those pilot scores say little about performance across the full catalogue. I’d repeat the test with the whole index and a time-based split."
+    }
+  },
+  {
+    "slug": "pminds",
+    "name": "PMinds",
+    "chapter": 3,
+    "summary": "A graph of related notes that explains why two ideas belong together.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Django",
+      "FastAPI",
+      "PostgreSQL",
+      "Redis"
+    ],
+    "threads": [
+      "React",
+      "Django",
+      "APIs",
+      "AI/ML",
+      "databases"
+    ],
+    "firstCommit": "2026-06-26",
+    "lastCommit": "2026-07-06",
+    "mainFolders": [
+      "frontend",
+      "backend",
+      "ai-service"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Pminds",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": true,
+    "screenshots": [],
+    "study": {
+      "order": 2,
+      "role": "Solo project. I worked on the notes API, its caching strategy and the graph that displays connections.",
+      "problem": "I could find a note by remembering a word in it. Finding the other note where I had described the same idea differently was harder.",
+      "built": "I built a graph of notes with a service that embeds their text, compares pairs and suggests connections. A reader can open an edge to see the reason for the match.",
+      "architecture": [
+        "React Flow",
+        "Django notes API",
+        "MiniLM embeddings",
+        "Ranked connections"
+      ],
+      "decision": "The suggestion endpoint scores the candidate list directly, then keeps up to five matches. It is easy to inspect each score, but the work per query grows with the list.",
+      "evidence": "The repository’s Locust scenario signs in and exercises notes, tags and folders in a 3:1:1 task mix. The five sample notes include two on machine learning. These fixtures test different paths and do not establish the quality of suggested links.",
+      "limits": "Similarity can connect two notes that disagree. I’d evaluate suggestions against pairs that readers explicitly accepted or rejected."
+    }
+  },
+  {
+    "slug": "web-tech",
+    "name": "Web Tech",
+    "chapter": 3,
+    "summary": "Browser exercises in XML, XSLT, CSS specificity and JavaScript.",
+    "stack": [
+      "JavaScript",
+      "XML",
+      "XSLT",
+      "CSS"
+    ],
+    "threads": [],
+    "firstCommit": "2026-09-16",
+    "lastCommit": "2026-10-21",
+    "mainFolders": [
+      "practice"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Web-tech",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "portfolio",
+    "name": "Portfolio",
+    "chapter": 3,
+    "summary": "The engineering journal you’re reading, generated from a single project index.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS"
+    ],
+    "threads": [
+      "React"
+    ],
+    "firstCommit": "2026-10-02",
+    "lastCommit": "2026-12-27",
+    "mainFolders": [
+      "src",
+      "public"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Portfolio",
+    "visibility": "public",
+    "status": "In progress",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "weather",
+    "name": "Weather",
+    "chapter": 3,
+    "summary": "A city search that resolves coordinates before looking up local conditions.",
+    "stack": [
+      "React",
+      "JavaScript",
+      "Open-Meteo"
+    ],
+    "threads": [
+      "React",
+      "APIs"
+    ],
+    "firstCommit": "2026-10-13",
+    "lastCommit": "2026-10-13",
+    "mainFolders": [
+      "src",
+      "public"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/weather",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "gullak",
+    "name": "Gullak",
+    "chapter": 3,
+    "summary": "An expense tracker that shows each monthly budget as a jar filling up.",
+    "stack": [
+      "PHP",
+      "MySQL",
+      "JavaScript"
+    ],
+    "threads": [
+      "APIs",
+      "databases"
+    ],
+    "firstCommit": "2026-11-01",
+    "lastCommit": "2026-11-02",
+    "mainFolders": [
+      "backend",
+      "frontend"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/gullak",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "codex",
+    "name": "codex",
+    "chapter": 3,
+    "summary": "An empty public repository with no commits yet.",
+    "stack": [],
+    "threads": [],
+    "firstCommit": null,
+    "lastCommit": null,
+    "mainFolders": [],
+    "repoUrl": "https://github.com/ayush-singh17/codex",
+    "visibility": "public",
+    "status": "Empty repository",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "flappy-bird",
+    "name": "Flappy Bird",
+    "chapter": 4,
+    "summary": "A Unity exercise in player movement, obstacle spawning and scrolling backgrounds.",
+    "stack": [
+      "Unity",
+      "C#"
+    ],
+    "threads": [],
+    "firstCommit": "2026-11-29",
+    "lastCommit": "2026-11-29",
+    "mainFolders": [
+      "Assets",
+      "Packages",
+      "ProjectSettings"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Flappy-Bird",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "vamp-survivor",
+    "name": "VampSurvivor",
+    "chapter": 4,
+    "summary": "A Unity prototype for character movement and sprite animation.",
+    "stack": [
+      "Unity",
+      "C#"
+    ],
+    "threads": [],
+    "firstCommit": "2026-11-30",
+    "lastCommit": "2026-11-30",
+    "mainFolders": [
+      "Assets",
+      "Packages",
+      "ProjectSettings"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/VampSurvivor",
+    "visibility": "public",
+    "status": "In progress",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "gpt2-from-scratch",
+    "name": "GPT-2 from Scratch",
+    "chapter": 4,
+    "summary": "Building a decoder from tokenization through causal attention and residual connections.",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "tiktoken"
+    ],
+    "threads": [
+      "AI/ML"
+    ],
+    "firstCommit": "2026-12-07",
+    "lastCommit": "2026-12-25",
+    "mainFolders": [
+      "tokenizing_text",
+      "attention_mechanism",
+      "gpt-model-from-scratch"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/gpt2-from-scratch",
+    "visibility": "public",
+    "status": "In progress",
+    "teamRole": null,
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "anime-assistant",
+    "name": "Anime Assistant",
+    "chapter": 4,
+    "summary": "A Mac desktop companion that reads documents and calls tools with permission.",
+    "stack": [
+      "Python",
+      "MLX",
+      "FastAPI",
+      "Electron"
+    ],
+    "threads": [
+      "AI/ML",
+      "APIs",
+      "security"
+    ],
+    "firstCommit": "2026-12-11",
+    "lastCommit": "2026-12-18",
+    "mainFolders": [
+      "agent",
+      "companion",
+      "tools",
+      "tests",
+      "mcp_servers",
+      "src"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/anime-assistant",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": null,
+    "flagship": true,
+    "screenshots": [],
+    "study": {
+      "order": 3,
+      "role": "Solo project. I integrated the local model and desktop tools and designed the functional and security checks.",
+      "problem": "A desktop assistant needs enough context to answer questions about a document. That same document can contain instructions the user never gave.",
+      "built": "I connected an Electron companion to a Python agent on Apple Silicon. A local model reads text and screenshots. A separate policy layer checks requested actions before tools run.",
+      "architecture": [
+        "Electron companion",
+        "Python agent + MLX",
+        "Permission checks",
+        "Desktop tools"
+      ],
+      "decision": "I kept permission decisions outside the model. An extra confirmation can interrupt a task, but a persuasive piece of text cannot grant its own access.",
+      "evidence": "My reported baseline was 100% on an M5 Pro MacBook Pro with 24 GB of memory. The suite lists 54 task cases and 58 security checks. Most exercise tool choice or expected text, and the task runner denies prompts automatically.",
+      "limits": "The automated run cannot tell me whether someone understands an approval prompt. I’d add end-to-end tests of approval, denial and cancellation in the desktop UI."
+    }
+  },
+  {
+    "slug": "rdetect",
+    "name": "RDetect",
+    "chapter": 4,
+    "summary": "A local dashboard for detecting unusual file changes and restoring trusted versions.",
+    "stack": [
+      "Python",
+      "Django",
+      "SQLite"
+    ],
+    "threads": [
+      "Django",
+      "security",
+      "databases"
+    ],
+    "firstCommit": "2026-12-22",
+    "lastCommit": "2026-12-22",
+    "mainFolders": [
+      "core",
+      "rdetect",
+      "static",
+      "templates"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/RDetect",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": "I worked on the code implementation.",
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "digital-speedometer",
+    "name": "Digital Speedometer",
+    "chapter": 4,
+    "summary": "A keypad selects a motor speed and an LCD displays the commanded RPM.",
+    "stack": [
+      "Embedded C",
+      "LPC1768"
+    ],
+    "threads": [],
+    "firstCommit": "2026-12-23",
+    "lastCommit": "2026-12-23",
+    "mainFolders": [
+      "assets"
+    ],
+    "repoUrl": "https://github.com/ayush-singh17/Digital-Speedometer",
+    "visibility": "public",
+    "status": "Public",
+    "teamRole": "I implemented the controller in C and tested it on LPC1768 hardware.",
+    "flagship": false,
+    "screenshots": []
+  },
+  {
+    "slug": "provenance-engine",
+    "name": "Provenance Engine",
+    "chapter": 4,
+    "summary": "Trace conflicting claims back to their sources and resolve them under an explicit policy.",
+    "stack": [
+      "Python",
+      "LangGraph",
+      "SQLite",
+      "Groq"
+    ],
+    "threads": [
+      "AI/ML",
+      "databases"
+    ],
+    "firstCommit": null,
+    "lastCommit": null,
+    "mainFolders": [],
+    "repoUrl": null,
+    "visibility": "private",
+    "status": "In progress",
+    "teamRole": null,
+    "flagship": true,
+    "screenshots": [],
+    "study": {
+      "order": 4,
+      "role": "Solo project. I built the first milestone of the pipeline and evaluated it on development and harder examples.",
+      "problem": "Two sources can disagree about one event. Picking a value without keeping its supporting quote makes the result difficult to audit.",
+      "built": "I built a LangGraph pipeline with named-source quote checks, ranking by authority then date, and SQLite checkpoints. It can run offline or with a single provider, Groq.",
+      "architecture": [
+        "Source documents",
+        "Claim extraction",
+        "Python quote checks",
+        "Authority and date"
+      ],
+      "decision": "Models extract claims. Python checks quotes and resolves declared conflicts. This makes ranking repeatable, but a matching quote does not prove that the claim follows from it.",
+      "evidence": "On the Greyhaven development set, two completed runs reached 88% and 92% precision, both at 92% recall. A third run failed on a rate limit. The first hard-corpus run reached 50% precision and 67% recall on just 3 expected claims.",
+      "limits": "The hard sample is too small to generalize. Semantic conflict detection, entailment checks, chunking, parallelism and provider fallback are still planned."
+    }
+  }
+]
