@@ -1,102 +1,32 @@
-# Ayush Singh — Personal Portfolio Website
+# React + TypeScript + Vite
 
-A clean, modern, and responsive personal portfolio webpage built using pure **HTML5** and **CSS3**, designed to showcase projects, education, technical skills, and interests. Hosted and published via **GitHub Pages**.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-🔗 **Live Demo:** [https://ayush-singh17.github.io/Portfolio/](https://ayush-singh17.github.io/Portfolio/) *(Update with your repository name if different)*
+Currently, two official plugins are available:
 
----
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## 📌 Features
+## React Compiler
 
-- **Hero Section:** Profile photograph, brief introduction, and call-to-action buttons.
-- **About Me:** Overview of background, academic focus at MIT Manipal, and career goals.
-- **Education & Certifications:** Structured timeline covering B.Tech (IT), Amazon ML Summer School 2026, and professional certifications.
-- **Featured Projects:** Highlights of core engineering projects with architecture details and tech stack tags:
-  - *JournalFinder* (Information Retrieval & Journal Recommendation Engine)
-  - *PMinds* (AI Knowledge Graph & Microservices Architecture)
-  - *Movie Ticket Booking System* (Distributed Booking with Concurrency Control)
-- **Technical Skills:** Categorized layout (Languages, Frontend, Backend, Databases, ML/IR, Tools & DevOps).
-- **Interests & Hobbies:** Personal highlights outside of tech (Art watching, Reading, Gaming).
-- **Contact & Socials:** Direct links to reach out via Email, GitHub, and LinkedIn.
-- **Fully Responsive:** Custom mobile navigation and media queries for desktop, tablet, and mobile screens.
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
----
+## Expanding the Oxlint configuration
 
-## 🛠️ Built With
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
 
-- **HTML5:** Semantic markup structure (`<header>`, `<nav>`, `<section>`, `<footer>`).
-- **CSS3:** Custom styles, CSS variables, flexbox, CSS grid, smooth scroll, and keyframe transitions.
-- **Google Fonts:** *Inter* & *Playfair Display*.
-- **Font Awesome:** Minimal vector icons.
-
----
-
-## 📂 Project Structure
-
-```
-portfolio/
-├── index.html        # Main HTML structure and content
-├── style.css         # Styling, layout, and responsive media queries
-├── profile.jpg       # Profile photo asset
-└── README.md         # Project documentation
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
----
-
-## 🚀 Local Development Setup
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/ayush-singh17/portfolio.git
-   cd portfolio
-   ```
-
-2. **Open the webpage:**
-   Simply double-click `index.html` or run:
-   ```bash
-   # On macOS
-   open index.html
-
-   # On Linux
-   xdg-open index.html
-
-   # On Windows
-   start index.html
-   ```
-
----
-
-## 🌐 Deploying to GitHub Pages
-
-To publish this website online for free via GitHub Pages:
-
-1. **Initialize Git & Push to GitHub:**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: portfolio website"
-   git branch -M main
-   git remote add origin https://github.com/ayush-singh17/portfolio.git
-   git push -u origin main
-   ```
-
-2. **Enable GitHub Pages:**
-   - Go to your repository on GitHub.
-   - Navigate to **Settings** > **Pages** (under the "Code and automation" menu).
-   - Under **Build and deployment > Source**, select **Deploy from a branch**.
-   - Select branch **`main`** and folder **`/(root)`**, then click **Save**.
-
-3. **View the live site:**
-   Within 1–2 minutes, your website will be live at:
-   ```
-   https://ayush-singh17.github.io/portfolio/
-   ```
-
----
-
-## 👤 Author
-
-**Ayush Singh**
-- **GitHub:** [@ayush-singh17](https://github.com/ayush-singh17)
-- **LinkedIn:** [Ayush Singh](https://www.linkedin.com/in/ayush-singh-a0971b314/)
-- **Email:** ayushsngh1706@gmail.com
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
